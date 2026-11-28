@@ -1,0 +1,28 @@
+# Backlog
+
+Status: Concluído · Em desenvolvimento · Planejado · Pendente · Bloqueado · Aguardando aprovação · Proposto — aguardando o fundador
+
+## Pré-requisitos (antes da Entrega 1)
+| ID | Item | Responsável | Status |
+|---|---|---|---|
+| PRE-01 | Aprovar o PRD Parte 1 | Carlos | Aguardando aprovação |
+| PRE-02 | PRD Parte 2 (documentos/assinatura, ponto/ocorrências) | Produto + Maestro | Planejado |
+| PRE-03 | PRD Parte 3 (admissão digital, app do colaborador) | Produto + Maestro | Planejado |
+| PRE-04 | PRD Parte 4 (portal gestor/RH, central do contador, RNF) | Produto + Maestro | Planejado |
+| PRE-05 | ADRs: estrutura do repositório, autenticação, RLS/tenant, conectores, armazenamento de arquivos | Arquiteto | Planejado |
+| PRE-06 | Acessos (GitHub, Coolify, bancos, DNS) e snapshot da VPS | Rafael | Pendente |
+| PRE-07 | Respostas do Briefing 02 (Q-010 a Q-015) | Aminadabe | Pendente |
+| PRE-08 | Respostas dos parceiros (contabilidade, iPonto, clínica) | Aminadabe | Pendente |
+
+## Entregas da v1 (DEC-028; 3 a 4 semanas cada, testadas na Peniel)
+| # | Entrega | Requisitos | Status |
+|---|---|---|---|
+| E1 | Empresas, obras, pessoas e login | REQ-NUC-001 a 008 | Bloqueado (PRE-01, 05, 06) |
+| E2 | Pedidos e aprovações com envio à contabilidade | REQ-SOL-001 a 007 | Planejado |
+| E3 | Assinatura e ciência | REQ-DOC (Parte 2) | Planejado |
+| E4 | Importação e conferência do ponto | REQ-PON (Parte 2) | Planejado |
+| E5 | Admissão digital | REQ-ADM (Parte 3) | Planejado |
+| E6 | Ouvidoria e NR-01 psicossocial | DEC-029, DEC-030 | Planejado · **ordem em aberto** (proposta: logo após E1) |
+
+## Propostos — aguardando o fundador
+(vazio)
