@@ -20,7 +20,7 @@ Objetivo:
 Critérios de aceite:
 Fora do escopo desta OT:
 Arquivos/áreas prováveis:
-Revisões obrigatórias: QA / segurança / Rafael
+Revisões obrigatórias: QA / segurança / checklist estrutural do Carlos (trilha E)
 
 LIMITES
 - Você não programa a funcionalidade; delega ao Dev.

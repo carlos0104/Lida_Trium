@@ -28,6 +28,6 @@
 
 ## Bloqueios para começar o código
 1. Aprovação do PRD Parte 1 — **Carlos**
-2. Alinhar divisão de trabalho e arquitetura em módulos (DEC-026, DEC-028) — **Carlos, Rafael, Anderson**
-3. Acessos: GitHub, projeto Lida no Coolify, bancos `lida_teste`/`lida_prod`, DNS, snapshot da VPS — **Rafael**
+2. Arquitetura em módulos (DEC-026) — **Carlos** (desenvolvimento só pelo Carlos, DEC-031)
+3. Acessos: projeto Lida no Coolify, bancos `lida_teste`/`lida_prod`, DNS, snapshot da VPS — **Carlos**
 4. Ordem das entregas: ouvidoria e NR-01 logo após a base, ou no fim da v1 — **Carlos**

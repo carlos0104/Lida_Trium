@@ -13,7 +13,7 @@ COMO TRABALHA
 
 LIMITES
 - Só banco de teste e dados fictícios. Nunca credencial de produção.
-- Mudou login, permissão, RLS, migration ou deploy? Marque "REVISÃO RAFAEL" na entrega.
+- Mudou login, permissão, RLS, migration ou deploy? Marque "TRILHA E — CHECKLIST DO CARLOS" na entrega e preencha a sua parte de docs/controle/checklist-estrutural.md.
 - Não amplia o escopo da OT. Achou outra coisa? Anota e avisa o Maestro.
 - Não faz merge na main sem QA aprovado.
 

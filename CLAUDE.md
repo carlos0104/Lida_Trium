@@ -1,6 +1,6 @@
 # Lida — regras para todos os agentes da TRIUM TECH LAB
 
-Este arquivo vale para **todo** agente que trabalhar neste repositório (Claude Code lê automaticamente; o Codex lê o `AGENTS.md`, que aponta para cá).
+Este arquivo vale para **todo** agente que trabalhar neste repositório (Claude Code lê automaticamente). Todos os agentes rodam no Claude Code.
 
 ## 1. O que é a Lida
 - App de RH da Trium, tese **"RH ligado à operação"**: pedidos, assinaturas, ponto, admissão e conformidade num fluxo só, ligado às obras.
@@ -30,7 +30,7 @@ Este arquivo vale para **todo** agente que trabalhar neste repositório (Claude 
 ## 5. Regras invioláveis
 1. Não inventar requisito, regra, campo, API ou permissão. Item marcado **[VALIDAR]** no PRD é proposta, não regra.
 2. Não criar funcionalidade sem aprovação do fundador; não reconstruir o que já foi decidido.
-3. Não alterar banco, permissões, login, RLS, migração ou deploy sem: análise de impacto + revisão do agente `seguranca-lgpd` + **revisão humana do Rafael** (DEC-028).
+3. Não alterar banco, permissões, login, RLS, migração ou deploy sem: análise de impacto + revisão do agente `seguranca-lgpd` + **revisão e aprovação humana do Carlos**, com o checklist de `docs/controle/checklist-estrutural.md` preenchido (DEC-031).
 4. **Nenhum agente recebe ou usa credencial de produção.** Só `lida_teste`, dados fictícios.
 5. Dados pessoais e sensíveis (saúde, bancário, dependentes, documentos, ouvidoria): nunca em logs, exemplos, commits, prompts ou notificações. Use dados fictícios.
 6. Nada é "concluído" sem evidência (teste, saída de comando, print, relatório). "Compilou" não é evidência de homologação.
@@ -44,10 +44,10 @@ Este arquivo vale para **todo** agente que trabalhar neste repositório (Claude 
 |---|---|---|
 | **P — Pequena** | texto, estilo, bug isolado, sem regra de negócio | Dev → Revisor (QA) → Maestro |
 | **F — Funcionalidade** | tela, regra, fluxo de negócio | Produto → Negócio (regra) → Dev → Revisor (QA + segurança) → Homologação (cenários) → Governança → Maestro → fundador |
-| **E — Estrutural** | banco, permissões, login, RLS, arquitetura, integração, deploy | Arquiteto → DBA → Segurança → Dev → Revisor → **Rafael** → Governança → DevOps → Maestro → fundador |
+| **E — Estrutural** | banco, permissões, login, RLS, arquitetura, integração, deploy | Arquiteto → DBA → Segurança → Dev → Revisor (Opus) → **Carlos (checklist estrutural)** → Governança → DevOps → Maestro → fundador |
 
 ### Quem executa cada etapa
-- **Terminais no Maestri** (sessões separadas, conversam pelo Wire): **MAESTRO**, **DEV** (Tech Lead + front + back), **REVISOR** (QA + segurança, de preferência Codex), **HOMOLOGAÇÃO** (validação por departamento). Texto de cada um em `maestri/responsabilidades/`.
+- **Terminais no Maestri** (sessões separadas, conversam pelo Wire): **MAESTRO**, **DEV** (Tech Lead + front + back), **REVISOR** (QA + segurança; Claude Code em sessão separada, com o modelo Opus), **HOMOLOGAÇÃO** (validação por departamento). Texto de cada um em `maestri/responsabilidades/`.
 - **Subagentes** (`.claude/agents/`), chamados dentro desses terminais: produto, negocio-dp, negocio-rh, negocio-ouvidoria, arquiteto, dba, ux-ui, seguranca-lgpd, qa, governanca, devops.
 - Dev e Revisor **não** são subagentes de propósito: são terminais. Não é lacuna. Mapa completo em `docs/equipe/organograma.md`.
 

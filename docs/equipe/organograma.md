@@ -28,7 +28,7 @@ flowchart TD
     G --> M
     M --> F
     H -. aceite humano .-> HUM([Aminadabe · Jurídico])
-    D -. trilha E .-> RAF([Rafael · revisão humana])
+    R -. trilha E .-> CAR([Carlos · checklist estrutural])
 ```
 
 ## Mapa dos 31 papéis
@@ -68,4 +68,4 @@ flowchart TD
 | 30 | Validador Ouvidoria | Subagente `negocio-ouvidoria` (modo validação) | Ativo |
 
 ### Por que especialista e validador são o mesmo agente
-Os dois seriam o mesmo modelo lendo as mesmas regras, então separar não dá independência. O agente trabalha em dois modos: **regra** (antes de construir: define processo e escreve os cenários de aceite) e **validação** (depois: roda os cenários na tela e registra a evidência). A visão independente vem de dois lugares: o **Revisor**, que roda em outro modelo (Codex), quando disponível, e as **pessoas reais** (Aminadabe, jurídico).
+Os dois seriam o mesmo modelo lendo as mesmas regras, então separar não dá independência. O agente trabalha em dois modos: **regra** (antes de construir: define processo e escreve os cenários de aceite) e **validação** (depois: roda os cenários na tela e registra a evidência). A visão independente vem de dois lugares: o **Revisor**, que roda em sessão separada com o Opus, sem o contexto de quem escreveu o código, e as **pessoas reais** (Aminadabe, jurídico).

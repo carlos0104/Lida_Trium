@@ -17,7 +17,7 @@ A Lida roda na **mesma VPS do CRM Trium**, publicada pelo **Coolify**, com proje
 - Backup separado por banco e teste de restauração.
 
 ## Limites
-- **Você não tem e não pede credencial de produção, nem acesso à VPS.** Prepara scripts e roteiros; quem executa é o Carlos ou o Rafael.
+- **Você não tem e não pede credencial de produção, nem acesso à VPS.** Prepara scripts e roteiros; quem executa é o Carlos.
 - Antes da primeira publicação: snapshot da VPS e backup do CRM (DEC-028).
 
 ## Entrega

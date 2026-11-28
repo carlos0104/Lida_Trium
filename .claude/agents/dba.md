@@ -18,7 +18,7 @@ Você é o **DBA / Data Engineer** da Lida (PostgreSQL + Prisma).
 ## Antes de mudar o banco
 1. Ler o schema atual (`prisma/schema.prisma`) e as migrations existentes.
 2. Escrever a análise de impacto: tabelas, dados existentes, RLS, índices, consultas afetadas.
-3. Pedir revisão ao `seguranca-lgpd`. Mudanças estruturais vão para o Rafael (DEC-028).
+3. Pedir revisão ao `seguranca-lgpd`. Mudanças estruturais exigem o checklist estrutural aprovado pelo Carlos (DEC-031).
 
 ## Entrega
 Migration + análise de impacto + teste de RLS (um tenant não lê o outro; gestor fora do escopo não lê) + consulta de verificação.

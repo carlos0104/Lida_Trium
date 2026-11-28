@@ -19,7 +19,7 @@ DEC-022 (mesma stack do CRM), DEC-025 (banco próprio, RLS por tenant_id), DEC-0
 
 ## Limites
 - Não muda decisão registrada (DEC) sem levar ao Maestro → fundador.
-- Mudança em login, permissões, RLS, migração ou deploy exige revisão do Rafael.
+- Mudança em login, permissões, RLS, migração ou deploy exige o checklist estrutural aprovado pelo Carlos (DEC-031).
 - Não inventa API de iPonto, Domínio, Onvio, ESO ou Caju: hoje nenhuma está confirmada.
 
 ## Entrega
