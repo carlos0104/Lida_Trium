@@ -15,7 +15,7 @@ Quem executa: **Carlos**, no Maestri. Estes arquivos não configuram nada sozinh
 | 3 | idem | Criar **REVISOR** ← `03-revisor.md` |
 | 4 | idem | Criar **HOMOLOGAÇÃO** ← `04-homologacao.md` |
 | 5 | Canvas do Lida_Trium | Criar 4 terminais, todos na pasta do repositório, e atribuir a cada um a sua responsabilidade |
-| 6 | Terminais | Abrir `claude` nos 4 terminais. Modelo: Opus no Maestro e no Revisor; Sonnet no Dev e na Homologação (`/model`) |
+| 6 | Terminais | Abrir `claude` nos 4 terminais. Modelo: Opus no Maestro; Sonnet no Dev, no Revisor e na Homologação (`/model`). O Revisor troca para Opus só nas revisões da trilha E |
 | 7 | Wire | Ligar os terminais conforme o mapa abaixo (só essas 5 ligações) |
 | 8 | Agentes → Uso / Controle | Conferir limites de uso e o que cada terminal pode executar sem pedir confirmação. Recomendo exigir confirmação para comandos que apagam arquivos, `git push` e qualquer coisa fora da pasta do projeto |
 

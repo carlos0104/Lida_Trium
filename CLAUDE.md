@@ -45,10 +45,10 @@ Este arquivo vale para **todo** agente que trabalhar neste repositório (Claude 
 |---|---|---|
 | **P — Pequena** | texto, estilo, bug isolado, sem regra de negócio | Dev → Revisor (QA) → Maestro |
 | **F — Funcionalidade** | tela, regra, fluxo de negócio | Produto → Negócio (regra) → Dev → Revisor (QA + segurança) → Homologação (cenários) → Governança → Maestro → fundador |
-| **E — Estrutural** | banco, permissões, login, RLS, arquitetura, integração, deploy | Arquiteto → DBA → Segurança → Dev → Revisor (Opus) → **Carlos (checklist estrutural)** → Governança → DevOps → Maestro → fundador |
+| **E — Estrutural** | banco, permissões, login, RLS, arquitetura, integração, deploy | Arquiteto → DBA → Segurança → Dev → Revisor (Opus nesta trilha) → **Carlos (checklist estrutural)** → Governança → DevOps → Maestro → fundador |
 
 ### Quem executa cada etapa
-- **Terminais no Maestri** (sessões separadas, conversam pelo Wire): **MAESTRO**, **DEV** (Tech Lead + front + back), **REVISOR** (QA + segurança; Claude Code em sessão separada, com o modelo Opus), **HOMOLOGAÇÃO** (validação por departamento). Texto de cada um em `maestri/responsabilidades/`.
+- **Terminais no Maestri** (sessões separadas, conversam pelo Wire): **MAESTRO**, **DEV** (Tech Lead + front + back), **REVISOR** (QA + segurança; Claude Code em sessão separada; Sonnet por padrão, Opus nas revisões da trilha E), **HOMOLOGAÇÃO** (validação por departamento). Texto de cada um em `maestri/responsabilidades/`.
 - **Subagentes** (`.claude/agents/`), chamados dentro desses terminais: produto, negocio-dp, negocio-rh, negocio-ouvidoria, arquiteto, dba, ux-ui, seguranca-lgpd, qa, governanca, devops.
 - Dev e Revisor **não** são subagentes de propósito: são terminais. Não é lacuna. Mapa completo em `docs/equipe/organograma.md`.
 
