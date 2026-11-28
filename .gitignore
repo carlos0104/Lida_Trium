@@ -12,3 +12,6 @@ Thumbs.db
 uploads/
 *.pem
 *.key
+
+# Maestri (pastas internas das responsabilidades)
+.maestri/
