@@ -46,6 +46,11 @@ Este arquivo vale para **todo** agente que trabalhar neste repositório (Claude 
 | **F — Funcionalidade** | tela, regra, fluxo de negócio | Produto → Negócio (regra) → Dev → Revisor (QA + segurança) → Homologação (cenários) → Governança → Maestro → fundador |
 | **E — Estrutural** | banco, permissões, login, RLS, arquitetura, integração, deploy | Arquiteto → DBA → Segurança → Dev → Revisor → **Rafael** → Governança → DevOps → Maestro → fundador |
 
+### Quem executa cada etapa
+- **Terminais no Maestri** (sessões separadas, conversam pelo Wire): **MAESTRO**, **DEV** (Tech Lead + front + back), **REVISOR** (QA + segurança, de preferência Codex), **HOMOLOGAÇÃO** (validação por departamento). Texto de cada um em `maestri/responsabilidades/`.
+- **Subagentes** (`.claude/agents/`), chamados dentro desses terminais: produto, negocio-dp, negocio-rh, negocio-ouvidoria, arquiteto, dba, ux-ui, seguranca-lgpd, qa, governanca, devops.
+- Dev e Revisor **não** são subagentes de propósito: são terminais. Não é lacuna. Mapa completo em `docs/equipe/organograma.md`.
+
 ## 7. Definição de pronto
 - Critérios de aceite do PRD atendidos, com teste.
 - Teste negativo de permissão quando houver escopo (ex.: gestor não abre pessoa fora da equipe, nem pela URL).
