@@ -10,7 +10,8 @@ Status: Concluído · Em desenvolvimento · Planejado · Pendente · Bloqueado �
 | PRE-03 | PRD Parte 3 (admissão digital, app do colaborador) | Produto + Maestro | Planejado |
 | PRE-04 | PRD Parte 4 (portal gestor/RH, central do contador, RNF) | Produto + Maestro | Planejado |
 | PRE-05 | ADRs: estrutura do repositório, autenticação, RLS/tenant, conectores, armazenamento de arquivos | Arquiteto | Planejado |
-| PRE-06 | Acessos (Coolify, bancos, DNS) e snapshot da VPS | Carlos (com quem administra a VPS do CRM) | Pendente |
+| PRE-06 | Acessos (Coolify, bancos, DNS) e snapshot da VPS | Carlos (com quem administra a VPS do CRM) | Adiado até a homologação (DEC-032) |
+| PRE-09 | Ambiente local no Windows: Node.js LTS + PostgreSQL local (instalador nativo ou Docker Desktop, decidir no ADR) | Carlos + `devops` | Planejado |
 | PRE-07 | Respostas do Briefing 02 (Q-010 a Q-015) | Aminadabe | Pendente |
 | PRE-08 | Respostas dos parceiros (contabilidade, iPonto, clínica) | Aminadabe | Pendente |
 

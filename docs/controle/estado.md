@@ -29,5 +29,5 @@
 ## Bloqueios para começar o código
 1. Aprovação do PRD Parte 1 — **Carlos**
 2. Arquitetura em módulos (DEC-026) — **Carlos** (desenvolvimento só pelo Carlos, DEC-031)
-3. Acessos: projeto Lida no Coolify, bancos `lida_teste`/`lida_prod`, DNS, snapshot da VPS — **Carlos**
+3. Ambiente local no Windows (Node.js + PostgreSQL) — **Carlos**. Acessos à VPS só antes da homologação (DEC-032)
 4. Ordem das entregas: ouvidoria e NR-01 logo após a base, ou no fim da v1 — **Carlos**
