@@ -11,7 +11,7 @@ Status: Concluído · Em desenvolvimento · Planejado · Pendente · Bloqueado �
 | PRE-04 | PRD Parte 4 (portal gestor/RH, central do contador, RNF) | Produto + Maestro | Planejado |
 | PRE-05 | ADRs: estrutura do repositório, autenticação, RLS/tenant, conectores, armazenamento de arquivos | Arquiteto | Planejado |
 | PRE-06 | Acessos (Coolify, bancos, DNS) e snapshot da VPS | Carlos (com quem administra a VPS do CRM) | Adiado até a homologação (DEC-032) |
-| PRE-09 | Ambiente local no Windows: Node.js (22+) instalado; **PostgreSQL 17**, mesma versão do servidor do CRM (17.10). Proposta: seguir o padrão do CRM com o pacote `embedded-postgres` (Postgres 17 só do projeto, sem instalar nada), na porta **5434** para não chocar com o CRM (5433). Alternativa: instalador nativo do PostgreSQL 17. Decidir no ADR-001 | Carlos + `devops` | Em andamento |
+| PRE-09 | Ambiente local no Windows: Node.js (22+) instalado; **PostgreSQL 17**, mesma versão do servidor do CRM (17.10). Proposta: seguir o padrão do CRM com o pacote `embedded-postgres` (Postgres 17 só do projeto, sem instalar nada), na porta **5434** para não chocar com o CRM (5433). Alternativa: instalador nativo do PostgreSQL 17. Decidido no ADR-001 | Carlos | Pronto no repositório; falta rodar no Windows |
 | PRE-07 | Respostas do Briefing 02 (Q-010 a Q-015) | Aminadabe | Pendente |
 | PRE-08 | Respostas dos parceiros (contabilidade, iPonto, clínica) | Aminadabe | Pendente |
 

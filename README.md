@@ -14,6 +14,12 @@ App de RH da Trium. Piloto: Grupo Peniel. **Estado em 28/11/2026: sem código de
 | PRD, decisões, design system, integrações | `docs/produto/` |
 | Índice dos documentos compartilhados | `docs/README.md` |
 
+## Banco local (ADR-001)
+1. `npm install` (uma vez).
+2. Copie `.env.example` para `.env`.
+3. `npm run db` (ou dois cliques em `banco.cmd`) e deixe aberto.
+4. Em outro terminal: `npm run db:check` deve mostrar `PostgreSQL 17.10 · lida_app`.
+
 ## Estrutura do código
 Ainda não existe. Será definida por ADR (`docs/arquitetura/adr/`) antes da Entrega 1, seguindo DEC-022, DEC-025 e DEC-026.
 

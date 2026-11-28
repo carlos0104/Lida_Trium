@@ -15,3 +15,6 @@ uploads/
 
 # Maestri (pastas internas das responsabilidades)
 .maestri/
+
+# Banco local de desenvolvimento (embedded-postgres)
+.pgdata/
