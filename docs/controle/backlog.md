@@ -26,4 +26,6 @@ Status: Concluído · Em desenvolvimento · Planejado · Pendente · Bloqueado �
 | E6 | Ouvidoria e NR-01 psicossocial | DEC-029, DEC-030 | Planejado · **ordem em aberto** (proposta: logo após E1) |
 
 ## Propostos — aguardando o fundador
-(vazio)
+| ID | Pedido | Registrado em | Observação | Status |
+|---|---|---|---|---|
+| PROP-01 | Módulo de avaliação de desempenho | 2026-11-28 | Hoje consta como fora do escopo (`CLAUDE.md` §3). Requisitos não definidos. | Proposto — aguardando o fundador |
