@@ -1,17 +1,84 @@
-// Confere se o banco da Lida está de pé e se o papel da aplicação está certo.
+// Confere se o banco da Lida está de pé e se papéis, donos e rede estão certos (ADR-002).
+// Qualquer item errado: mensagem "FALHA" e código de saída 1.
 import 'dotenv/config';
 import pg from 'pg';
 
 const url = process.env.DATABASE_URL ?? 'postgresql://lida_app:lida_app_dev_local@localhost:5434/lida_dev';
-const c = new pg.Client({ connectionString: url });
+const PAPEIS = { lida_dono: true, lida_app: true, lida_auth: false }; // nome -> deve ter login
+const BANCOS = ['lida_dev', 'lida_test'];
+const DONO = 'lida_dono';
+
+const falhas = [];
+const conferir = (ok, mensagem) => { if (!ok) falhas.push(mensagem); };
+
+const comBanco = async (banco, fn) => {
+  const destino = new URL(url);
+  if (banco) destino.pathname = `/${banco}`;
+  const c = new pg.Client({ connectionString: destino.href });
+  try {
+    await c.connect();
+    return await fn(c);
+  } finally {
+    await c.end().catch(() => {});
+  }
+};
+
 try {
-  await c.connect();
-  const v = await c.query('show server_version');
-  const r = await c.query("select current_user, rolsuper, rolbypassrls from pg_roles where rolname = current_user");
-  console.log(`OK · PostgreSQL ${v.rows[0].server_version} · usuário ${r.rows[0].current_user} · superusuário: ${r.rows[0].rolsuper} · ignora RLS: ${r.rows[0].rolbypassrls}`);
+  await comBanco(null, async (c) => {
+    const v = await c.query('show server_version');
+    const u = await c.query('select current_user as nome');
+    console.log(`PostgreSQL ${v.rows[0].server_version} · conectado como ${u.rows[0].nome}`);
+    conferir(u.rows[0].nome === 'lida_app', `DATABASE_URL deve usar lida_app, mas usa ${u.rows[0].nome}. Confira o .env.`);
+
+    const papeis = await c.query(
+      'select rolname, rolsuper, rolbypassrls, rolcanlogin, rolcreaterole, rolcreatedb from pg_roles where rolname = any($1)',
+      [Object.keys(PAPEIS)],
+    );
+    for (const [nome, deveLogar] of Object.entries(PAPEIS)) {
+      const p = papeis.rows.find((r) => r.rolname === nome);
+      if (!p) {
+        falhas.push(`Papel ${nome} não existe. Pare o banco e rode "npm run db" de novo.`);
+        continue;
+      }
+      console.log(`Papel ${nome} · superusuário: ${p.rolsuper} · ignora RLS: ${p.rolbypassrls} · login: ${p.rolcanlogin} · cria papel: ${p.rolcreaterole} · cria banco: ${p.rolcreatedb}`);
+      conferir(!p.rolsuper, `${nome} não pode ser superusuário.`);
+      conferir(!p.rolbypassrls, `${nome} não pode ter BYPASSRLS.`);
+      conferir(!p.rolcreaterole, `${nome} não pode ter CREATEROLE.`);
+      conferir(!p.rolcreatedb, `${nome} não pode ter CREATEDB.`);
+      conferir(p.rolcanlogin === deveLogar, `${nome} ${deveLogar ? 'precisa ter LOGIN' : 'não pode ter LOGIN'}.`);
+    }
+
+    const donos = await c.query(
+      'select datname, pg_get_userbyid(datdba) as dono from pg_database where datname = any($1)',
+      [BANCOS],
+    );
+    for (const b of BANCOS) {
+      const dono = donos.rows.find((r) => r.datname === b)?.dono;
+      console.log(`Banco ${b} · dono: ${dono ?? '(não existe)'}`);
+      conferir(dono === DONO, `Dono do banco ${b} deve ser ${DONO}, mas é ${dono ?? '(banco não existe)'}.`);
+    }
+
+    const l = await c.query('show listen_addresses');
+    const escuta = l.rows[0].listen_addresses;
+    console.log(`listen_addresses = ${escuta}`);
+    conferir(escuta === 'localhost', `listen_addresses deve ser "localhost", mas é "${escuta}".`);
+  });
+
+  for (const b of BANCOS) {
+    await comBanco(b, async (c) => {
+      const r = await c.query("select pg_get_userbyid(nspowner) as dono from pg_namespace where nspname = 'public'");
+      const dono = r.rows[0]?.dono;
+      console.log(`Schema public de ${b} · dono: ${dono}`);
+      conferir(dono === DONO, `Dono do schema public em ${b} deve ser ${DONO}, mas é ${dono}.`);
+    });
+  }
 } catch (e) {
-  console.error('Não conectou. O "npm run db" está aberto em outro terminal?', e.message);
+  falhas.push(`Não consegui conferir o banco. O "npm run db" está aberto em outro terminal? ${e.message || e.code}`);
+}
+
+if (falhas.length) {
+  for (const f of falhas) console.error(`FALHA · ${f}`);
   process.exitCode = 1;
-} finally {
-  await c.end().catch(() => {});
+} else {
+  console.log('OK · papéis, donos e rede conferidos.');
 }

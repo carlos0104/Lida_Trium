@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-11-29
+- OT-001 implementada na branch `ot-001-dono-sem-superusuario`, ainda sem revisão do REVISOR e sem merge: `db.mjs`, `db-check.mjs`, `.env.example` e o novo `npm run db:prova-rls`. Quem já tem `.env` precisa acrescentar `DONO_DB_PASSWORD` e trocar `OWNER_DATABASE_URL` para `lida_dono`, e reiniciar o `npm run db`.
 - OT-001 aberta (trilha E): `lida_dono` sem superusuário, `lida_auth` NOLOGIN, `listen_addresses = localhost` e `db-check` ampliado. Enviada ao terminal DEV.
 - CLAUDE.md §2 atualizado: PRD Parte 1 aprovado, decisões até a DEC-035, ADR-001 e ADR-002 aceitos.
 - DEC-034: ADR-002 aceito pelo Carlos, com o checklist estrutural. Decisões: P1 `organizacao_id`, P2 `sis_`/`rh_`, P5 sessões de 30 dias / 8 h absolutas.

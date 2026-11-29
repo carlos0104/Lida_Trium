@@ -5,7 +5,8 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "db": "node scripts/db.mjs",
-    "db:check": "node scripts/db-check.mjs"
+    "db:check": "node scripts/db-check.mjs",
+    "db:prova-rls": "node scripts/db-prova-rls.mjs"
   },
   "devDependencies": {
     "dotenv": "^16.4.7",
