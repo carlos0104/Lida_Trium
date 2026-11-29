@@ -3,7 +3,7 @@
 // Deixe rodando num terminal. Ctrl+C para parar. ADR-001 e ADR-002.
 import 'dotenv/config';
 import EmbeddedPostgres from 'embedded-postgres';
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, realpathSync, rmSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,12 @@ const PGDATA_PADRAO = path.resolve(here, '../.pgdata');
 // Andam juntos: a mesma pasta em outra porta apagaria a trava de um Postgres que está rodando.
 const PORT = Number(process.env.LIDA_PGPORT || 5434);
 const databaseDir = path.resolve(process.env.LIDA_PGDATA || PGDATA_PADRAO);
-if ((PORT === 5434) !== (databaseDir === PGDATA_PADRAO)) {
+// Compara a pasta de verdade: no Windows, maiúsculas, junção e nome curto apontam para o mesmo lugar.
+const pastaReal = (p) => {
+  const real = existsSync(p) ? realpathSync.native(p) : p;
+  return process.platform === 'win32' ? real.toLowerCase() : real;
+};
+if ((PORT === 5434) !== (pastaReal(databaseDir) === pastaReal(PGDATA_PADRAO))) {
   console.error('LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum dos dois.');
   process.exit(1);
 }
