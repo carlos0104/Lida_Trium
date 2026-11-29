@@ -1,6 +1,16 @@
 # Changelog
 
+## 2026-11-29
+- DEC-034: ADR-002 aceito pelo Carlos, com o checklist estrutural. Decisões: P1 `organizacao_id`, P2 `sis_`/`rh_`, P5 sessões de 30 dias / 8 h absolutas.
+- DEC-035: REQ-NUC-006 revisado. O código por e-mail fica só para o desenvolvimento; antes do piloto entra o código de ativação gerado pelo RH e entregue em mãos. Nova pergunta bloqueante Q-043 (quantos não têm e-mail).
+- `tenant_id` → `organizacao_id` no CLAUDE.md, nos subagentes `arquiteto`, `dba` e `seguranca-lgpd` e no checklist estrutural.
+- ADR-001 ganhou um adendo: o `lida` local administra só o cluster; migração, seed e testes usam `lida_dono`.
+- Riscos RISK-019 a RISK-036 registrados (PRD Parte 2 e parecer de segurança do ADR-002).
+
 ## 2026-11-28
+- DEC-033: PRD v1 Parte 1 aprovado pelo fundador.
+- ADR-002 (estrutura do código, autenticação e RLS) proposto na trilha E: arquiteto → dba (aprovado com ressalvas, prova B0–B23 em `lida_test` com ROLLBACK) → seguranca-lgpd (aprovado com ressalvas) → ressalvas bloqueantes incorporadas. Checklist da etapa de desenho em `docs/controle/checklists/E-ADR-002.md`, aguardando o Carlos.
+- PRD v1 Parte 2 escrito (`docs/produto/prd-v1-parte2.md`), aguardando aprovação: REQ-DOC-001 a 009 e REQ-PON-001 a 009, RNF-05 a 07, perguntas Q-016 a Q-042 (8 bloqueantes ★), riscos RISK-019 a RISK-028 e observações para a Parte 1. Rascunhos do `negocio-rh` e do `negocio-dp`, consolidados pelo `produto`.
 - PRE-09 concluído: banco local da Lida rodando no Windows do Carlos (PostgreSQL 17.10, `lida_app` sem superusuário e sujeito à RLS).
 - ADR-001: banco local com `embedded-postgres` 17.10 na porta 5434 (`npm run db` ou `banco.cmd`), bancos `lida_dev`/`lida_test`, papéis `lida` e `lida_app`.
 - DEC-032: desenvolvimento 100% local até a homologação; acesso à VPS/Coolify adiado.

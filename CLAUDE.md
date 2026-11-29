@@ -22,7 +22,7 @@ Este arquivo vale para **todo** agente que trabalhar neste repositório (Claude 
 
 ## 4. Stack e arquitetura (DEC-022, 025, 026, 027)
 - TypeScript · React 19 + Vite · Tailwind v4 · Radix · lucide · Express · Prisma · PostgreSQL · Docker/Coolify. **Mesma stack e mesmos tokens/classes do CRM Trium.**
-- Banco próprio: `lida_teste` e `lida_prod` no mesmo servidor PostgreSQL do CRM, usuários próprios, **RLS por `tenant_id`** igual ao CRM. Integração com o CRM só por API e eventos, nunca consulta entre bancos.
+- Banco próprio: `lida_teste` e `lida_prod` no mesmo servidor PostgreSQL do CRM, usuários próprios, **RLS por `organizacao_id`** (coluna de tenant, DEC-034) igual ao CRM. Integração com o CRM só por API e eventos, nunca consulta entre bancos.
 - **Fase atual: tudo local (DEC-032).** Código, banco e testes rodam no notebook do Carlos (Windows). Nada de VPS, Coolify ou `lida_prod` até a homologação. O banco local se chama `lida_dev`.
 - Web + PWA primeiro; app nativo (Expo) só depois do piloto.
 - Integrações externas sempre atrás de um **conector** com contrato interno (ex.: `FontePonto`). A v1 nasce lendo arquivos (AFD/AEJ, PDF, planilha).

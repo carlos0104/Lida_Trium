@@ -14,3 +14,13 @@
 | RISK-015 | Custo do código por SMS/WhatsApp no login | Sessão longa no app; código por e-mail como alternativa | Aberto |
 | RISK-016 | Agentes de IA alterando o que já está em produção na VPS do CRM | Sem credencial de produção para agentes; deploy executado por humano; snapshot antes | Aberto |
 | RISK-017 | Limite de uso do Claude Pro consumido com coordenação entre agentes | Trilhas P/F/E; só Maestro e Dev abertos no dia a dia | Aberto |
+| RISK-019 | Validade jurídica da assinatura/ciência no app indefinida (PRD P2) | Q-040 a Q-042 ao jurídico antes da entrega 3; fornecedor externo só com decisão do fundador | Aberto |
+| RISK-020 a RISK-028 | Riscos de documentos e ponto descritos no PRD Parte 2, §4 (`docs/produto/prd-v1-parte2.md`) | Mitigações no PRD; viram linhas próprias aqui quando a Parte 2 for aprovada | Aberto (PRD P2 aguardando aprovação) |
+| RISK-029 | Colaborador sem e-mail pressiona por atalho inseguro de login (ADR-002) | R11 proíbe os atalhos; código de ativação entregue pelo RH antes do piloto (DEC-035); Q-043 | Aberto |
+| RISK-030 | Celular compartilhado em obra com sessão de 30 dias | "Sair" que revoga no servidor, "Meus aparelhos", RH encerra sessões; P6 antes de dado real | Aberto |
+| RISK-031 | Tomada de conta pela troca do e-mail/destino do código, inclusive entre tenants | 2FA recente, derruba sessões, avisa o destino antigo; só o titular troca com filiação em outro tenant (R7) | Aberto |
+| RISK-032 | API comprometida grava outro `app.usuario_id` e anula a política restritiva e o gatilho de `sis_membros` | Limite aceito (P16); revisão externa de segurança antes de dado real (RISK-007) | Aberto |
+| RISK-033 | Chaves de autenticação só em `.env` no notebook, sem cofre nem rotação | Quatro chaves separadas, validadas no `env.ts`; cofre e rotação antes da homologação | Aberto |
+| RISK-034 | IP e dispositivo em auditoria imutável por 5 anos sem base legal/retenção validadas | P12 e R18 antes do primeiro dado real; menção no aviso de privacidade | Aberto |
+| RISK-035 | Ouvidoria herdar a captura de IP da base (DEC-029) | Helpers com opção de não gravar IP (R19); ADR próprio da ouvidoria | Aberto |
+| RISK-036 | Superusuário no banco local esconde erro de RLS | Primeira OT da Entrega 1: `lida_dono` sem superusuário e `db-check` ampliado (ADR-002) | Aberto |

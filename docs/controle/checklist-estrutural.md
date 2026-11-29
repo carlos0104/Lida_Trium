@@ -8,7 +8,7 @@ Obrigatório para qualquer mudança em banco, migration, login, permissões, RLS
 - [ ] O que muda e por quê (2 linhas):
 - [ ] Tabelas, rotas e permissões afetadas:
 - [ ] Migration reversível ou com plano de volta descrito
-- [ ] Toda tabela nova tem `tenant_id` + política RLS
+- [ ] Toda tabela nova tem a coluna de tenant (`organizacao_id`, DEC-034) + política RLS
 - [ ] Nenhum segredo, `.env` ou dado real no commit
 - [ ] Rodou só em `lida_teste` / local
 

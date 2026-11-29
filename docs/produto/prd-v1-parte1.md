@@ -1,6 +1,6 @@
 # FASE 3 — PRD Lida v1 · Parte 1: Núcleo e Solicitações/Aprovações
 
-26/11/2026 · Status: **PRD (PARTE 1) AGUARDANDO APROVAÇÃO** · Cópia do projeto "Aplicação RH" em 28/11/2026.
+26/11/2026 · Status: **PRD (PARTE 1) APROVADO em 28/11/2026 (DEC-033)**; REQ-NUC-006 revisado em 29/11/2026 (DEC-034, DEC-035) · Cópia do projeto "Aplicação RH" em 28/11/2026.
 Produto: **Lida**. Assistente de IA: **Lida IA**.
 
 **Convenções**
@@ -66,9 +66,10 @@ Produto: **Lida**. Assistente de IA: **Lida IA**.
 - **CA1** linha do tempo da pessoa mostra todas as movimentações em ordem, com autor e solicitação de origem.
 
 ### REQ-NUC-006 · Usuários, login e perfis — P0
-- Colaborador entra com **CPF + código de uso único por SMS ou WhatsApp** (sem senha) [VALIDAR custo]. RH, gestor e administrador: e-mail, senha e **2FA por app** (padrão do CRM Trium). Permissão = papel + **escopo** (empresas, locais, equipe).
-- **Regras:** gestor só acessa pessoas em que é gestor do vínculo ou responsável pela obra da alocação ativa · desligado perde o acesso de colaborador na data do desligamento (portal do ex-colaborador na v2) · sessão do colaborador 30 dias no PWA; do RH 8 horas [VALIDAR].
-- **CA1** gestor não abre, nem pela URL, pessoa fora do escopo (teste negativo obrigatório) · **CA2** login por código funciona em Android básico com 3G.
+- Colaborador entra com **CPF + código de uso único** (sem senha). RH, gestor e administrador: e-mail, senha e **2FA por app** (padrão do CRM Trium). Permissão = papel + **escopo** (empresas, locais, equipe).
+- **Canal do código (revisado pela DEC-035, 29/11/2026):** durante o desenvolvimento, só **e-mail**. Antes do piloto, a v1 precisa de um caminho **sem custo** para quem não tem e-mail: **código de ativação gerado pelo RH e entregue em mãos**. Esse desenho passa pela trilha E (ADR-002, P4 e R11), e os atalhos proibidos continuam proibidos. SMS/WhatsApp ficam para depois, com custo validado [VALIDAR custo] (RISK-015). Quantos não têm e-mail: Q-043 ★.
+- **Regras:** gestor só acessa pessoas em que é gestor do vínculo ou responsável pela obra da alocação ativa · desligado perde o acesso de colaborador na data do desligamento (portal do ex-colaborador na v2) · sessão do colaborador 30 dias no PWA; do RH, gestor e admin 8 horas; ambas absolutas, sem renovar com o uso (DEC-034) [VALIDAR RH].
+- **CA1** gestor não abre, nem pela URL, pessoa fora do escopo (teste negativo obrigatório) · **CA2** login por código funciona em Android básico com 3G · **CA3** (antes do piloto) colaborador sem e-mail consegue o primeiro acesso com o código de ativação entregue pelo RH.
 
 ### REQ-NUC-007 · Auditoria — P0
 - Registro de acesso e alteração de dados pessoais e sensíveis: quem, o quê, quando, IP, dispositivo. Inclui **visualização** de dado sensível (documento, salário, ASO).
@@ -149,6 +150,7 @@ Gestor (ou colaborador) cria → RH analisa → [aprovação adicional, se confi
 | Q-013 | O salário fica registrado na Lida ou só na contabilidade? O gestor vê salário? |
 | Q-014 | Além de CLT e PJ, existem estagiários, temporários ou jovens aprendizes? |
 | Q-015 | Quantos gestores há hoje e cada colaborador tem um gestor fixo? |
+| Q-043 ★ | Quantos colaboradores de obra e de fábrica **não têm e-mail** próprio? Em quais obras estão? O RH consegue entregar em mãos um código de ativação a cada um (inclusive em obra de outro estado), ou precisaria de outra pessoa para isso? (bloqueia o piloto; DEC-035, ADR-002 P4) |
 
 ## 4. Riscos desta parte
 - **RISK-014:** sem adesão dos gestores, o fluxo volta ao WhatsApp. Mitigação: solicitação pelo celular em 3 toques; RH não aceita pedidos fora da Lida depois da transição.

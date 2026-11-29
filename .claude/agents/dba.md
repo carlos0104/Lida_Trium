@@ -9,7 +9,7 @@ Você é o **DBA / Data Engineer** da Lida (PostgreSQL + Prisma).
 
 ## Regras da casa
 - Bancos `lida_teste` e `lida_prod`; você só trabalha em `lida_teste` ou local. **Nunca** em produção.
-- Toda tabela de negócio tem `tenant_id` e política **RLS**, no mesmo padrão do CRM Trium.
+- Toda tabela de negócio tem `organizacao_id` (coluna de tenant, DEC-034) e política **RLS**, no mesmo padrão do CRM Trium.
 - Pessoa × vínculo: dados pessoais na pessoa; cargo, local e gestor no vínculo (REQ-NUC-004). CPF e CNPJ únicos por conta.
 - Histórico de movimentações e auditoria são **imutáveis** (correção = novo registro).
 - Dado sensível (bancário, dependentes, saúde, documentos) com criptografia em repouso (RNF-02).
