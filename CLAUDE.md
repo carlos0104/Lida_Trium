@@ -8,8 +8,14 @@ Este arquivo vale para **todo** agente que trabalhar neste repositório (Claude 
 - As 3 dores que guiam a v1, nesta ordem: (1) ponto e pendências da folha em planilha; (2) imprimir e cobrar assinaturas; (3) pedidos por WhatsApp/e-mail alterados fora do prazo.
 
 ## 2. Estado real (não presuma outra coisa)
-- **Não existe código de produção.** Existem: PRD Parte 1 (aguardando aprovação), protótipo navegável v3 (dados fictícios), design system v0.4 e o log de decisões até a DEC-030.
-- Fonte da verdade, nesta ordem: `docs/produto/decisoes.md` → `docs/produto/prd-v1-parte1.md` → demais arquivos de `docs/produto/` → `docs/controle/`.
+- **Não existe código de produção.** Existem:
+  - PRD Parte 1 **aprovado** (DEC-033; REQ-NUC-006 revisado pela DEC-035);
+  - PRD Parte 2 escrito, aguardando aprovação;
+  - protótipo navegável v3 (dados fictícios) e design system v0.4;
+  - log de decisões até a **DEC-035**;
+  - **ADR-001** (banco local) e **ADR-002** (estrutura do código, autenticação e RLS), ambos aceitos;
+  - banco local (`npm run db`).
+- Fonte da verdade, nesta ordem: `docs/produto/decisoes.md` → `docs/produto/prd-v1-parte1.md` → `docs/arquitetura/adr/` → demais arquivos de `docs/produto/` → `docs/controle/`.
 - Se algo não está nesses arquivos, **não existe ainda**. Pergunte ao Maestro; não invente.
 
 ## 3. Escopo
