@@ -27,7 +27,7 @@
 | NR-01 psicossocial | Decidido (DEC-030) e prototipado |
 
 ## Bloqueios para começar o código
-1. ~~Aprovação do PRD Parte 1~~ (DEC-033) e ~~ADR-002~~ (DEC-034): resolvidos. Próximo: primeira OT da Entrega 1 (dono do banco local sem superusuário) — **Maestro abre, DEV executa**
+1. ~~Aprovação do PRD Parte 1~~ (DEC-033) e ~~ADR-002~~ (DEC-034): resolvidos. Em andamento: **OT-001** (`docs/controle/ots/OT-001.md`), dono do banco local sem superusuário — **DEV**
 1a. Antes do piloto: Q-043 (quantos colaboradores sem e-mail) — **Aminadabe**; código de ativação entregue pelo RH (DEC-035), na trilha E
 2. Arquitetura em módulos (DEC-026) — **Carlos** (desenvolvimento só pelo Carlos, DEC-031)
 3. Ambiente local no Windows (Node.js + PostgreSQL) — **Carlos**. Acessos à VPS só antes da homologação (DEC-032)

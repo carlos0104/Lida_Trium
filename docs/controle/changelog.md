@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-11-29
+- OT-001 aberta (trilha E): `lida_dono` sem superusuário, `lida_auth` NOLOGIN, `listen_addresses = localhost` e `db-check` ampliado. Enviada ao terminal DEV.
+- CLAUDE.md §2 atualizado: PRD Parte 1 aprovado, decisões até a DEC-035, ADR-001 e ADR-002 aceitos.
 - DEC-034: ADR-002 aceito pelo Carlos, com o checklist estrutural. Decisões: P1 `organizacao_id`, P2 `sis_`/`rh_`, P5 sessões de 30 dias / 8 h absolutas.
 - DEC-035: REQ-NUC-006 revisado. O código por e-mail fica só para o desenvolvimento; antes do piloto entra o código de ativação gerado pelo RH e entregue em mãos. Nova pergunta bloqueante Q-043 (quantos não têm e-mail).
 - `tenant_id` → `organizacao_id` no CLAUDE.md, nos subagentes `arquiteto`, `dba` e `seguranca-lgpd` e no checklist estrutural.
