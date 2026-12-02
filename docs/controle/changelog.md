@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-01
+- OT-001: Carlos aplicou no `.pgdata` dele (A3 resolvido), relatou `db:check` e `db:prova-rls` OK e aprovou o checklist estrutural em 01/12. A saída não foi anexada. A governança conferiu com ressalvas e barrou o merge até fechar o parecer da `seguranca-lgpd` e o registro da saída. A1 e A2 seguem na OT-002, que só vai ao DEV depois do merge.
 - OT-001 revisada pelo REVISOR (Sonnet 5.5, aceito pelo Carlos só para esta OT): aprovada com ressalvas A1, A2 e A3. Relatório em `docs/controle/qa/2026-11-29-OT-001.md`. Sem merge até o Carlos aplicar no `.pgdata` dele e aprovar o checklist.
 - OT-002 aberta (trilha E): A2 (`db:check` conferir filiação de papéis e REPLICATION) e A1 (trava de `LIDA_PGDATA` por identidade da pasta). A2 é pré-requisito antes das primeiras tabelas.
 
