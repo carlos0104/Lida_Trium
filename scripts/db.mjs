@@ -96,9 +96,14 @@ if (existsSync(trava)) {
     console.error(`Existe um postmaster.pid em ${databaseDir}. Com LIDA_PGDATA o script nunca apaga essa trava: confirme que nenhum Postgres usa a pasta e apague à mão, ou use outra pasta.`);
     process.exit(1);
   }
-  const pid = Number.parseInt(readFileSync(trava, 'utf8').split(/\r?\n/)[0], 10);
-  if (Number.isInteger(pid) && pid > 0 && postgresVivo(pid)) {
-    console.error(`O postmaster.pid aponta para um Postgres vivo (PID ${pid}), mas a porta ${PORT} está livre. Não apaguei a trava. Se for engano, apague .pgdata/postmaster.pid à mão.`);
+  // Um backend em modo monousuário grava o PID negativo: vale o módulo.
+  const pid = Math.abs(Number.parseInt(readFileSync(trava, 'utf8').split(/\r?\n/)[0], 10));
+  if (!Number.isInteger(pid) || pid === 0) {
+    console.error('Não reconheci o conteúdo do postmaster.pid. Não apaguei a trava: confira .pgdata/postmaster.pid e apague à mão se nenhum Postgres usa a pasta.');
+    process.exit(1);
+  }
+  if (postgresVivo(pid)) {
+    console.error(`O postmaster.pid aponta para o PID ${pid}, que é um processo postgres, mas a porta ${PORT} está livre. Pode ser outro Postgres da máquina (por exemplo o do CRM) que reaproveitou o número. Confira com pg_ctl status -D .pgdata antes de apagar à mão. Não apaguei a trava.`);
     process.exit(1);
   }
   rmSync(trava);
@@ -160,7 +165,7 @@ try {
   for (const f of filiacoes.rows) {
     const id = (nome) => admin.escapeIdentifier(nome);
     await admin.query(`REVOKE ${id(f.papel)} FROM ${id(f.membro)} GRANTED BY ${id(f.grantor)} CASCADE`);
-    console.log(`Filiação indevida removida: ${f.membro} era membro de ${f.papel} (concedida por ${f.grantor}).`);
+    console.log(`Filiação indevida removida (ou já removida pela cascata): ${f.membro} era membro de ${f.papel} (concedida por ${f.grantor}).`);
   }
 
   for (const b of BANCOS) {
