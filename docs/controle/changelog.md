@@ -1,6 +1,15 @@
 # Changelog
 
+## 2026-12-01
+- OT-001 mergeada na `main` (governança liberou em 01/12, depois do parecer da segurança e da aprovação do Carlos). Aprovação do fundador ainda pendente para encerrar a OT. OT-002 enviada ao DEV.
+- OT-001: parecer da `seguranca-lgpd` salvo em `docs/controle/qa/2026-12-01-OT-001-seguranca-lgpd.md` (aprovado com ressalvas S1 a S8; S1, S2, S4 e S5 são pré-requisito antes das primeiras tabelas). Saída do banco do Carlos anexada em `docs/controle/qa/2026-12-01-OT-001-banco-carlos.txt`.
+- OT-002 ajustada pelo parecer: A2 inclui `NOREPLICATION` no `db.mjs` (S1) e A1 passa a recusar nomes com ponto ou espaço no final e a não apagar `postmaster.pid` com `LIDA_PGDATA` definida (S3). S2, S4 e S5 ficam propostos, aguardando o Carlos.
+- OT-001: Carlos aplicou no `.pgdata` dele (A3 resolvido), relatou `db:check` e `db:prova-rls` OK e aprovou o checklist estrutural em 01/12. A saída não foi anexada. A governança conferiu com ressalvas e barrou o merge até fechar o parecer da `seguranca-lgpd` e o registro da saída. A1 e A2 seguem na OT-002, que só vai ao DEV depois do merge.
+- OT-001 revisada pelo REVISOR (Sonnet 5.5, aceito pelo Carlos só para esta OT): aprovada com ressalvas A1, A2 e A3. Relatório em `docs/controle/qa/2026-11-29-OT-001.md`. Sem merge até o Carlos aplicar no `.pgdata` dele e aprovar o checklist.
+- OT-002 aberta (trilha E): A2 (`db:check` conferir filiação de papéis e REPLICATION) e A1 (trava de `LIDA_PGDATA` por identidade da pasta). A2 é pré-requisito antes das primeiras tabelas.
+
 ## 2026-11-29
+- OT-001 implementada na branch `ot-001-dono-sem-superusuario`, ainda sem revisão do REVISOR e sem merge: `db.mjs`, `db-check.mjs`, `.env.example` e o novo `npm run db:prova-rls`. Quem já tem `.env` precisa acrescentar `DONO_DB_PASSWORD` e trocar `OWNER_DATABASE_URL` para `lida_dono`, e reiniciar o `npm run db`.
 - OT-001 aberta (trilha E): `lida_dono` sem superusuário, `lida_auth` NOLOGIN, `listen_addresses = localhost` e `db-check` ampliado. Enviada ao terminal DEV.
 - CLAUDE.md §2 atualizado: PRD Parte 1 aprovado, decisões até a DEC-035, ADR-001 e ADR-002 aceitos.
 - DEC-034: ADR-002 aceito pelo Carlos, com o checklist estrutural. Decisões: P1 `organizacao_id`, P2 `sis_`/`rh_`, P5 sessões de 30 dias / 8 h absolutas.

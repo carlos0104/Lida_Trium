@@ -1,0 +1,30 @@
+﻿
+> db:check
+> node scripts/db-check.mjs
+
+PostgreSQL 17.10 ┬À conectado como lida_app
+Papel lida_dono ┬À superusu├írio: false ┬À ignora RLS: false ┬À login: true ┬À cria papel: false ┬À cria banco: false
+Papel lida_app ┬À superusu├írio: false ┬À ignora RLS: false ┬À login: true ┬À cria papel: false ┬À cria banco: false
+Papel lida_auth ┬À superusu├írio: false ┬À ignora RLS: false ┬À login: false ┬À cria papel: false ┬À cria banco: false
+Banco lida_dev ┬À dono: lida_dono
+Banco lida_test ┬À dono: lida_dono
+listen_addresses = localhost
+Schema public de lida_dev ┬À dono: lida_dono
+Schema public de lida_test ┬À dono: lida_dono
+OK ┬À pap├®is, donos e rede conferidos.
+
+> db:prova-rls
+> node scripts/db-prova-rls.mjs
+
+[1] Conectado como lida_dono em lida_test
+ok    ┬À usu├írio lida_dono ┬À superusu├írio: false ┬À ignora RLS: false
+ok    ┬À lida_dono (dono da tabela) sem escopo: 0 linhas (esperado 0)
+ok    ┬À lida_dono com escopo A: 2 linhas (esperado 2; mostra que a tabela n├úo est├í vazia)
+[2] Mesma consulta, mesma tabela, sem escopo: lida_dono e depois o superusu├írio lida
+ok    ┬À como lida_dono: 0 linhas (esperado 0)
+ok    ┬À como lida (superusu├írio: true): 3 linhas (esperado 3: passa por cima do FORCE)
+[3] Nada sobrou
+ok    ┬À objetos ot001_prova* depois dos ROLLBACKs: 0 (esperado 0)
+[4] Teste negativo: lida_auth n├úo conecta
+ok    ┬À recusado ┬À c├│digo 28000 ┬À "role "lida_auth" is not permitted to log in"
+PROVA OK.

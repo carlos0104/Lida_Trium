@@ -1,22 +1,37 @@
 // Postgres 17 de desenvolvimento, só da Lida: porta 5434, dados em .pgdata (fora do Git).
 // Mesmo padrão do CRM Trium (que usa a 5433). Não mexe em nenhum outro Postgres da máquina.
-// Deixe rodando num terminal. Ctrl+C para parar. ADR-001.
+// Deixe rodando num terminal. Ctrl+C para parar. ADR-001 e ADR-002.
 import 'dotenv/config';
 import EmbeddedPostgres from 'embedded-postgres';
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, realpathSync, rmSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
-const PORT = 5434;
-const OWNER = 'lida';
-const OWNER_PASSWORD = process.env.PG_DEV_PASSWORD ?? 'lida_dev_local';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const PGDATA_PADRAO = path.resolve(here, '../.pgdata');
+
+// LIDA_PGDATA + LIDA_PGPORT: só para testar um cluster descartável sem tocar no .pgdata do projeto.
+// Andam juntos: a mesma pasta em outra porta apagaria a trava de um Postgres que está rodando.
+const PORT = Number(process.env.LIDA_PGPORT || 5434);
+const databaseDir = path.resolve(process.env.LIDA_PGDATA || PGDATA_PADRAO);
+// Compara a pasta de verdade: no Windows, maiúsculas, junção e nome curto apontam para o mesmo lugar.
+const pastaReal = (p) => {
+  const real = existsSync(p) ? realpathSync.native(p) : p;
+  return process.platform === 'win32' ? real.toLowerCase() : real;
+};
+if ((PORT === 5434) !== (pastaReal(databaseDir) === pastaReal(PGDATA_PADRAO))) {
+  console.error('LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum dos dois.');
+  process.exit(1);
+}
+
+// "lida" é superusuário e serve só para administrar o cluster (criar papéis e bancos).
+const ADMIN = 'lida';
+const ADMIN_PASSWORD = process.env.PG_DEV_PASSWORD ?? 'lida_dev_local';
+const DONO_PASSWORD = process.env.DONO_DB_PASSWORD ?? 'lida_dono_dev_local';
 const APP_PASSWORD = process.env.APP_DB_PASSWORD ?? 'lida_app_dev_local';
 const BANCOS = ['lida_dev', 'lida_test'];
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const databaseDir = path.resolve(here, '../.pgdata');
 const fresh = !existsSync(path.join(databaseDir, 'PG_VERSION'));
 
 const ocupada = await new Promise((resolve) => {
@@ -26,6 +41,7 @@ const ocupada = await new Promise((resolve) => {
 });
 if (ocupada) {
   console.log(`Já existe um Postgres na porta ${PORT}. Não subi outro.`);
+  console.log('Papéis e configuração só são aplicados na subida: depois de atualizar o código, pare o que está rodando (Ctrl+C) e suba de novo.');
   process.exit(0);
 }
 
@@ -38,25 +54,58 @@ if (existsSync(trava)) {
 
 const epg = new EmbeddedPostgres({
   databaseDir,
-  user: OWNER,
-  password: OWNER_PASSWORD,
+  user: ADMIN,
+  password: ADMIN_PASSWORD,
   port: PORT,
   persistent: true,
   // UTF-8 sempre: no Windows o padrão seria WIN1252.
   initdbFlags: ['--encoding=UTF8', '--locale=C'],
+  // Só a própria máquina. Na linha de comando, vale mais que postgresql.conf e ALTER SYSTEM.
+  postgresFlags: ['-c', 'listen_addresses=localhost'],
 });
 
 if (fresh) await epg.initialise();
 await epg.start();
-if (fresh) for (const b of BANCOS) await epg.createDatabase(b);
 
-// Papel da aplicação (DEC-025): sem superusuário, sem CREATEROLE, respeita a RLS. Idempotente.
-const admin = new pg.Client({ connectionString: `postgresql://${OWNER}:${OWNER_PASSWORD}@localhost:${PORT}/postgres` });
-await admin.connect();
-const { rows } = await admin.query("select 1 from pg_roles where rolname = 'lida_app'");
-await admin.query(`${rows.length ? 'ALTER' : 'CREATE'} ROLE lida_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD ${admin.escapeLiteral(APP_PASSWORD)}`);
-for (const b of BANCOS) await admin.query(`GRANT CONNECT ON DATABASE ${b} TO lida_app`);
-await admin.end();
+const conectarAdmin = async (database) => {
+  const c = new pg.Client({ host: 'localhost', port: PORT, user: ADMIN, password: ADMIN_PASSWORD, database });
+  await c.connect();
+  return c;
+};
+
+// Tudo daqui para baixo é idempotente: roda em toda subida, em cluster novo ou antigo.
+try {
+  const admin = await conectarAdmin('postgres');
+
+  const garantirPapel = async (nome, atributos, senha) => {
+    const { rowCount } = await admin.query('select 1 from pg_roles where rolname = $1', [nome]);
+    const clausulaSenha = senha === null ? 'PASSWORD NULL' : `PASSWORD ${admin.escapeLiteral(senha)}`;
+    await admin.query(`${rowCount ? 'ALTER' : 'CREATE'} ROLE ${nome} ${atributos} ${clausulaSenha}`);
+  };
+  const SEM_PODERES = 'NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS';
+  // Dono dos bancos: migração, seed e testes. A aplicação nunca usa.
+  await garantirPapel('lida_dono', `LOGIN ${SEM_PODERES}`, DONO_PASSWORD);
+  // Aplicação (DEC-025): respeita a RLS.
+  await garantirPapel('lida_app', `LOGIN ${SEM_PODERES}`, APP_PASSWORD);
+  // Futuro dono das funções de autenticação (ADR-002). Sem login e sem senha.
+  await garantirPapel('lida_auth', `NOLOGIN ${SEM_PODERES}`, null);
+
+  for (const b of BANCOS) {
+    const { rowCount } = await admin.query('select 1 from pg_database where datname = $1', [b]);
+    if (!rowCount) await admin.query(`CREATE DATABASE ${b}`);
+    await admin.query(`ALTER DATABASE ${b} OWNER TO lida_dono`);
+    await admin.query(`GRANT CONNECT ON DATABASE ${b} TO lida_app`);
+
+    const noBanco = await conectarAdmin(b);
+    await noBanco.query('ALTER SCHEMA public OWNER TO lida_dono');
+    await noBanco.end();
+  }
+  await admin.end();
+} catch (e) {
+  console.error('Falha ao preparar papéis e bancos. Parando o Postgres.', e.message);
+  await epg.stop();
+  process.exit(1);
+}
 
 console.log(`Postgres 17 da Lida em localhost:${PORT} (bancos ${BANCOS.join(' e ')}). Ctrl+C para parar.`);
 
