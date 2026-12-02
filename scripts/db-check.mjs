@@ -31,7 +31,7 @@ try {
     conferir(u.rows[0].nome === 'lida_app', `DATABASE_URL deve usar lida_app, mas usa ${u.rows[0].nome}. Confira o .env.`);
 
     const papeis = await c.query(
-      'select rolname, rolsuper, rolbypassrls, rolcanlogin, rolcreaterole, rolcreatedb from pg_roles where rolname = any($1)',
+      'select rolname, rolsuper, rolbypassrls, rolcanlogin, rolcreaterole, rolcreatedb, rolreplication from pg_roles where rolname = any($1)',
       [Object.keys(PAPEIS)],
     );
     for (const [nome, deveLogar] of Object.entries(PAPEIS)) {
@@ -40,12 +40,28 @@ try {
         falhas.push(`Papel ${nome} não existe. Pare o banco e rode "npm run db" de novo.`);
         continue;
       }
-      console.log(`Papel ${nome} · superusuário: ${p.rolsuper} · ignora RLS: ${p.rolbypassrls} · login: ${p.rolcanlogin} · cria papel: ${p.rolcreaterole} · cria banco: ${p.rolcreatedb}`);
+      console.log(`Papel ${nome} · superusuário: ${p.rolsuper} · ignora RLS: ${p.rolbypassrls} · login: ${p.rolcanlogin} · cria papel: ${p.rolcreaterole} · cria banco: ${p.rolcreatedb} · replicação: ${p.rolreplication}`);
+      conferir(!p.rolreplication, `${nome} não pode ter REPLICATION.`);
       conferir(!p.rolsuper, `${nome} não pode ser superusuário.`);
       conferir(!p.rolbypassrls, `${nome} não pode ter BYPASSRLS.`);
       conferir(!p.rolcreaterole, `${nome} não pode ter CREATEROLE.`);
       conferir(!p.rolcreatedb, `${nome} não pode ter CREATEDB.`);
       conferir(p.rolcanlogin === deveLogar, `${nome} ${deveLogar ? 'precisa ter LOGIN' : 'não pode ter LOGIN'}.`);
+    }
+
+    // Nenhum dos três é membro de papel algum (lida, lida_*, pg_*...): quem for herda ou assume os poderes dele.
+    const filiacoes = await c.query(
+      `select m.rolname as membro, p.rolname as papel
+         from pg_auth_members am
+         join pg_roles m on m.oid = am.member
+         join pg_roles p on p.oid = am.roleid
+        where m.rolname = any($1)
+        order by m.rolname, p.rolname`,
+      [Object.keys(PAPEIS)],
+    );
+    console.log(`Filiações dos três papéis: ${filiacoes.rowCount === 0 ? 'nenhuma' : filiacoes.rowCount}`);
+    for (const f of filiacoes.rows) {
+      falhas.push(`${f.membro} não pode ser membro de ${f.papel}. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).`);
     }
 
     const donos = await c.query(
