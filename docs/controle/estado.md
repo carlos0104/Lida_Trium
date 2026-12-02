@@ -1,4 +1,4 @@
-# Estado do projeto — 29/11/2026
+# Estado do projeto — 01/12/2026
 
 **Resumo:** a Lida está desenhada e prototipada, mas **sem código de produção**. Fase 3 (PRD) em andamento.
 
@@ -27,7 +27,7 @@
 | NR-01 psicossocial | Decidido (DEC-030) e prototipado |
 
 ## Bloqueios para começar o código
-1. ~~Aprovação do PRD Parte 1~~ (DEC-033) e ~~ADR-002~~ (DEC-034): resolvidos. Em andamento: **OT-001** (`docs/controle/ots/OT-001.md`), dono do banco local sem superusuário — **DEV**
+1. ~~Aprovação do PRD Parte 1~~ (DEC-033) e ~~ADR-002~~ (DEC-034): resolvidos. **OT-001** (`docs/controle/ots/OT-001.md`), dono do banco local sem superusuário: implementada e revisada (aprovada com ressalvas, 29/11); falta o **Carlos** aplicar no `.pgdata` dele (A3), enviar a saída de `db:check` e `db:prova-rls` e aprovar o checklist; sem merge até lá. **OT-002** (`docs/controle/ots/OT-002.md`, A1 e A2) aberta; é pré-requisito antes das primeiras tabelas — **DEV**
 1a. Antes do piloto: Q-043 (quantos colaboradores sem e-mail) — **Aminadabe**; código de ativação entregue pelo RH (DEC-035), na trilha E
 2. Arquitetura em módulos (DEC-026) — **Carlos** (desenvolvimento só pelo Carlos, DEC-031)
 3. Ambiente local no Windows (Node.js + PostgreSQL) — **Carlos**. Acessos à VPS só antes da homologação (DEC-032)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01
+- OT-001 revisada pelo REVISOR (Sonnet 5.5, aceito pelo Carlos só para esta OT): aprovada com ressalvas A1, A2 e A3. Relatório em `docs/controle/qa/2026-11-29-OT-001.md`. Sem merge até o Carlos aplicar no `.pgdata` dele e aprovar o checklist.
+- OT-002 aberta (trilha E): A2 (`db:check` conferir filiação de papéis e REPLICATION) e A1 (trava de `LIDA_PGDATA` por identidade da pasta). A2 é pré-requisito antes das primeiras tabelas.
+
 ## 2026-11-29
 - OT-001 implementada na branch `ot-001-dono-sem-superusuario`, ainda sem revisão do REVISOR e sem merge: `db.mjs`, `db-check.mjs`, `.env.example` e o novo `npm run db:prova-rls`. Quem já tem `.env` precisa acrescentar `DONO_DB_PASSWORD` e trocar `OWNER_DATABASE_URL` para `lida_dono`, e reiniciar o `npm run db`.
 - OT-001 aberta (trilha E): `lida_dono` sem superusuário, `lida_auth` NOLOGIN, `listen_addresses = localhost` e `db-check` ampliado. Enviada ao terminal DEV.
