@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-01
+- OT-001 mergeada na `main` (governança liberou em 01/12, depois do parecer da segurança e da aprovação do Carlos). Aprovação do fundador ainda pendente para encerrar a OT. OT-002 enviada ao DEV.
 - OT-001: parecer da `seguranca-lgpd` salvo em `docs/controle/qa/2026-12-01-OT-001-seguranca-lgpd.md` (aprovado com ressalvas S1 a S8; S1, S2, S4 e S5 são pré-requisito antes das primeiras tabelas). Saída do banco do Carlos anexada em `docs/controle/qa/2026-12-01-OT-001-banco-carlos.txt`.
 - OT-002 ajustada pelo parecer: A2 inclui `NOREPLICATION` no `db.mjs` (S1) e A1 passa a recusar nomes com ponto ou espaço no final e a não apagar `postmaster.pid` com `LIDA_PGDATA` definida (S3). S2, S4 e S5 ficam propostos, aguardando o Carlos.
 - OT-001: Carlos aplicou no `.pgdata` dele (A3 resolvido), relatou `db:check` e `db:prova-rls` OK e aprovou o checklist estrutural em 01/12. A saída não foi anexada. A governança conferiu com ressalvas e barrou o merge até fechar o parecer da `seguranca-lgpd` e o registro da saída. A1 e A2 seguem na OT-002, que só vai ao DEV depois do merge.
