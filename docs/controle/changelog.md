@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07
+- Respostas do Briefing de RH 02 recebidas (Aminadabe): texto original em `docs/produto/briefing-rh-02-original.md` e análise com impacto no PRD em `docs/produto/briefing-rh-02-respostas.md` (Q-010 a Q-015 resolvidas; Q-016 a Q-034 parcialmente; 19 pedidos novos N1 a N19 para classificar).
+
 ## 2026-12-01
 - OT-001 mergeada na `main` (governança liberou em 01/12, depois do parecer da segurança e da aprovação do Carlos). Aprovação do fundador ainda pendente para encerrar a OT. OT-002 enviada ao DEV.
 - OT-001: parecer da `seguranca-lgpd` salvo em `docs/controle/qa/2026-12-01-OT-001-seguranca-lgpd.md` (aprovado com ressalvas S1 a S8; S1, S2, S4 e S5 são pré-requisito antes das primeiras tabelas). Saída do banco do Carlos anexada em `docs/controle/qa/2026-12-01-OT-001-banco-carlos.txt`.
