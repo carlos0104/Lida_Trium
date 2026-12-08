@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08
+- Roteiro de continuidade consolidado em `docs/produto/roteiro-continuidade-2026-12-08.md`: retornos da Aminadabe, decisões do fundador sobre assinatura ainda não registradas (para DEC-036 em diante), N1–N19, perguntas pendentes e ordem de trabalho.
+
 ## 2026-12-07
 - Respostas do Briefing de RH 02 recebidas (Aminadabe): texto original em `docs/produto/briefing-rh-02-original.md` e análise com impacto no PRD em `docs/produto/briefing-rh-02-respostas.md` (Q-010 a Q-015 resolvidas; Q-016 a Q-034 parcialmente; 19 pedidos novos N1 a N19 para classificar).
 
