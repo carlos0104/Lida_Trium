@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-08
+- Decisões da assinatura registradas (DEC-036 a DEC-046) e PRD Parte 1 revisado com Q-010 a Q-015 (DEC-047). Novas perguntas Q-044 a Q-046. O ADR-002 precisa de revisão pela trilha E (PIN, salário na segunda trava, escopo do gestor); não foi editado.
 - Roteiro de continuidade consolidado em `docs/produto/roteiro-continuidade-2026-12-08.md`: retornos da Aminadabe, decisões do fundador sobre assinatura ainda não registradas (para DEC-036 em diante), N1–N19, perguntas pendentes e ordem de trabalho.
 
 ## 2026-12-07

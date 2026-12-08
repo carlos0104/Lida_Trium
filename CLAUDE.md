@@ -12,7 +12,7 @@ Este arquivo vale para **todo** agente que trabalhar neste repositório (Claude 
   - PRD Parte 1 **aprovado** (DEC-033; REQ-NUC-006 revisado pela DEC-035);
   - PRD Parte 2 escrito, aguardando aprovação;
   - protótipo navegável v3 (dados fictícios) e design system v0.4;
-  - log de decisões até a **DEC-035**;
+  - log de decisões até a **DEC-047**;
   - **ADR-001** (banco local) e **ADR-002** (estrutura do código, autenticação e RLS), ambos aceitos;
   - banco local (`npm run db`).
 - Fonte da verdade, nesta ordem: `docs/produto/decisoes.md` → `docs/produto/prd-v1-parte1.md` → `docs/arquitetura/adr/` → demais arquivos de `docs/produto/` → `docs/controle/`.

@@ -1,6 +1,6 @@
 # FASE 3 — PRD Lida v1 · Parte 1: Núcleo e Solicitações/Aprovações
 
-26/11/2026 · Status: **PRD (PARTE 1) APROVADO em 28/11/2026 (DEC-033)**; REQ-NUC-006 revisado em 29/11/2026 (DEC-034, DEC-035) · Cópia do projeto "Aplicação RH" em 28/11/2026.
+26/11/2026 · Status: **PRD (PARTE 1) APROVADO em 28/11/2026 (DEC-033)**; REQ-NUC-006 revisado em 29/11/2026 (DEC-034, DEC-035); revisado em 08/12/2026 com o Briefing de RH 02 (DEC-047) · Cópia do projeto "Aplicação RH" em 28/11/2026.
 Produto: **Lida**. Assistente de IA: **Lida IA**.
 
 **Convenções**
@@ -25,7 +25,7 @@ Produto: **Lida**. Assistente de IA: **Lida IA**.
 |---|---|---|
 | **Administrador da conta** | Dono/TI do cliente | Configurações, empresas, usuários, plano |
 | **RH** | Gestora e assistente | Todas as pessoas das empresas a que tem acesso, inclusive dados sensíveis |
-| **Gestor** | Líder de equipe/obra | **Só a própria equipe**; sem dados de saúde, sem dados bancários; financeiro restrito [VALIDAR RH] |
+| **Gestor** | Líder de equipe/obra | **Só a própria equipe** (gestor do vínculo, em qualquer obra); vê o **salário só da própria equipe** (DEC-047); sem dados de saúde, sem dados bancários. Holerite: em aberto (Q-021) |
 | **Colaborador** | CLT ou PJ | Só os próprios dados |
 | **Contador** | Usuário externo da contabilidade | Pacotes e solicitações que exigem a contabilidade, das empresas liberadas |
 | **Candidato** | Pré-admissão | Só o próprio processo de admissão (Parte 3) |
@@ -54,21 +54,22 @@ Produto: **Lida**. Assistente de IA: **Lida IA**.
 
 ### REQ-NUC-004 · Pessoa e vínculo (CLT e PJ) — P0
 - **Problema:** 70 CLT e 15 PJ; o PJ não tem folha, mas tem contrato, documentos e precisa de acesso à obra.
-- **Pessoa:** dados pessoais únicos, identificador global (DEC-013) e CPF. **Vínculo:** pessoa × empresa, tipo **CLT**, **PJ** ou **estágio/temporário** [VALIDAR RH], com cargo, local principal, gestor, início/fim, situação e, se PJ, CNPJ do prestador e contrato. Vínculos sucessivos (recontratação) ou, raramente, simultâneos.
+- **Pessoa:** dados pessoais únicos, identificador global (DEC-013) e CPF. **Vínculo:** pessoa × empresa, tipo **CLT** ou **PJ** (só esses dois; Q-014, DEC-047), com cargo, local principal, gestor, início/fim, situação e, se PJ, CNPJ do prestador e contrato. Vínculos sucessivos (recontratação) ou, raramente, simultâneos.
 - **Situações:** `pré-admissão → ativo → afastado → ativo → em desligamento → desligado`.
-- **Regras:** CPF único por conta e validado · dados pessoais (nome, CPF, nascimento, contato, endereço, bancários, dependentes) na pessoa; cargo, local e gestor no vínculo · bancários e dependentes são **sensíveis** · PJ fora do pacote da folha, mas conta no quadro.
+- **Regras:** CPF único por conta e validado · dados pessoais (nome, CPF, nascimento, contato, endereço, bancários, dependentes) na pessoa; cargo, local e gestor no vínculo · bancários, dependentes e salário são **sensíveis** · PJ fora do pacote da folha, mas conta no quadro.
 - **Eventos:** `colaborador.admitido`, `colaborador.alterado`, `colaborador.afastado`, `colaborador.desligado`, com dados mínimos.
 - **CA1** quadro mostra CLT e PJ separados · **CA2** recontratar reaproveita a pessoa e cria novo vínculo · **CA3** eventos gravados a cada mudança de situação.
 
 ### REQ-NUC-005 · Histórico de movimentações — P0
-- Toda mudança em vínculo, cargo, salário [VALIDAR RH: o salário entra na Lida?], local, gestor ou situação gera registro com vigência, valor anterior, valor novo, quem, quando e solicitação de origem.
-- **Regras:** histórico **imutável** (correção = novo registro) · gestor vê o histórico da equipe, sem salário [VALIDAR RH].
-- **CA1** linha do tempo da pessoa mostra todas as movimentações em ordem, com autor e solicitação de origem.
+- Toda mudança em vínculo, cargo, salário (registrado na Lida, com histórico de reajustes; Q-013, DEC-047), local, gestor ou situação gera registro com vigência, valor anterior, valor novo, quem, quando e solicitação de origem.
+- **Regras:** histórico **imutável** (correção = novo registro) · gestor vê o histórico da própria equipe, **inclusive salário**, e de nenhuma outra · salário é dado sensível: toda visualização é auditada (REQ-NUC-007) e ele entra na segunda trava no banco (ADR-002, a revisar pela trilha E).
+- **CA1** linha do tempo da pessoa mostra todas as movimentações em ordem, com autor e solicitação de origem · **CA2** gestor não vê o salário de pessoa fora da equipe, nem pela URL ou API (teste negativo), e a visualização do salário aparece na auditoria.
 
 ### REQ-NUC-006 · Usuários, login e perfis — P0
 - Colaborador entra com **CPF + código de uso único** (sem senha). RH, gestor e administrador: e-mail, senha e **2FA por app** (padrão do CRM Trium). Permissão = papel + **escopo** (empresas, locais, equipe).
 - **Canal do código (revisado pela DEC-035, 29/11/2026):** durante o desenvolvimento, só **e-mail**. Antes do piloto, a v1 precisa de um caminho **sem custo** para quem não tem e-mail: **código de ativação gerado pelo RH e entregue em mãos**. Esse desenho passa pela trilha E (ADR-002, P4 e R11), e os atalhos proibidos continuam proibidos. SMS/WhatsApp ficam para depois, com custo validado [VALIDAR custo] (RISK-015). Quantos não têm e-mail: Q-043 ★.
-- **Regras:** gestor só acessa pessoas em que é gestor do vínculo ou responsável pela obra da alocação ativa · desligado perde o acesso de colaborador na data do desligamento (portal do ex-colaborador na v2) · sessão do colaborador 30 dias no PWA; do RH, gestor e admin 8 horas; ambas absolutas, sem renovar com o uso (DEC-034) [VALIDAR RH].
+- **PIN de assinatura (DEC-038 a DEC-040):** o colaborador cria um PIN no primeiro acesso, usa-o para assinar e para entrar em aparelho de terceiro; o código fica para o primeiro acesso e a recuperação do PIN. Muda o "sem senha" acima. Desenho pela trilha E antes de implementar; se o PIN também substitui o código no login do próprio aparelho está em aberto.
+- **Regras:** gestor só acessa pessoas da própria **equipe** (gestor do vínculo); o acesso acompanha a pessoa entre obras (Q-015, DEC-047) · desligado perde o acesso de colaborador na data do desligamento (portal do ex-colaborador na v2) · sessão do colaborador 30 dias no PWA; do RH, gestor e admin 8 horas; ambas absolutas, sem renovar com o uso (DEC-034) [VALIDAR RH].
 - **CA1** gestor não abre, nem pela URL, pessoa fora do escopo (teste negativo obrigatório) · **CA2** login por código funciona em Android básico com 3G · **CA3** (antes do piloto) colaborador sem e-mail consegue o primeiro acesso com o código de ativação entregue pelo RH.
 
 ### REQ-NUC-007 · Auditoria — P0
@@ -92,30 +93,34 @@ Gestor (ou colaborador) cria → RH analisa → [aprovação adicional, se confi
 ```
 
 ### REQ-SOL-001 · Tipos de solicitação — P1
+"RH" nesta parte é o departamento administrativo (nome usado pela Peniel).
 | Tipo | Quem abre | Campos específicos |
 |---|---|---|
-| Férias | Gestor, colaborador [VALIDAR RH] | Período(s), abono pecuniário, adiantamento do 13º |
+| Férias | Colaborador (sugere a data) ou gestor | Período(s), abono pecuniário, adiantamento do 13º |
 | Admissão (vaga aprovada) | Gestor | Cargo, local/obra, salário proposto, data desejada, motivo |
 | Rescisão/desligamento | Gestor | Tipo, data, aviso (trabalhado/indenizado), motivo |
 | Movimentação | Gestor | Cargo, salário, local/obra ou gestor; vigência |
 | Alteração cadastral | Colaborador | Campo, valor novo, comprovante |
-| Ajuste de jornada/ocorrência | Gestor | Ligado ao Ponto (Parte 2) |
-| Aviso/comunicado formal | RH | Parte 2 |
+| Ajuste de jornada/ocorrência | Gestor (ocorrência); colaborador (pedido de ajuste de marcação) | Ligado ao Ponto (Parte 2) |
+| Documento individual com assinatura (ex.: aviso de férias) | RH | Parte 2; comunicado em massa é v1.1 |
+
+**Férias em 3 etapas (Q-012, DEC-047):** o colaborador sugere a data → o gestor autoriza → o RH confere período aquisitivo e saldo e decide. A autorização do gestor não é definitiva.
 
 ### REQ-SOL-002 · Ciclo de vida e estados — P1
 - `rascunho → enviada → em análise (RH) → [aguardando aprovação] → aprovada → enviada à contabilidade → concluída`, com saídas `devolvida` e `cancelada`.
-- **Depois de aprovada, não se edita:** mudança vira **nova versão** com motivo obrigatório; o RH vê a diferença e é notificado · cancelar depois de enviar à contabilidade exige confirmação do RH e avisa a contabilidade · histórico completo na solicitação.
+- **Depois de aprovada, não se edita:** mudança vira **nova versão** com motivo obrigatório; o RH vê a diferença e é notificado · depois de enviada à contabilidade, **só o RH** cancela, com justificativa e histórico, e a contabilidade é avisada · histórico completo na solicitação.
 - **CA1** não edita solicitação aprovada, só cria nova versão · **CA2** histórico mostra versões lado a lado.
 
 ### REQ-SOL-003 · Prazos, corte da folha e SLA — P1
-- RH configura por empresa o **dia de corte** e a **antecedência mínima** por tipo (sugestão: férias 30 dias, rescisão 2 dias úteis [VALIDAR]). A solicitação mostra prazo e status (no prazo, perto, atrasada).
-- **Regras:** aberta depois do corte vai para a **competência seguinte**, salvo exceção justificada pelo RH · abaixo da antecedência, envia com justificativa, marca "fora do prazo" e conta no indicador do gestor · lembretes antes do corte com as pendências da equipe.
+- RH configura por empresa o **corte por tipo** e a **antecedência mínima** por tipo. Valores da Peniel (Q-011, DEC-047): ponto à contabilidade no **último dia útil** do mês; horas extras, faltas e demais ocorrências até o **1º dia útil** do mês seguinte; férias com **30 dias**; desligamento por iniciativa da empresa com **2 dias** (úteis ou corridos: Q-046); admissão sem prazo fixo. A solicitação mostra prazo e status (no prazo, perto, atrasada).
+- **Regras:** aberta depois do corte vai para a **competência seguinte**, salvo exceção justificada pelo RH, que decide se ainda entra no mês · abaixo da antecedência, envia com justificativa, marca "fora do prazo" e conta no indicador do gestor · lembretes antes do corte com as pendências da equipe.
 - **CA1** depois do corte a competência muda automaticamente · **CA2** painel do RH mostra quantas solicitações cada gestor mandou fora do prazo.
 
 ### REQ-SOL-004 · Regras de aprovação — P1
-- Por tipo, o RH define aprovação adicional (ex.: diretoria para admissão e rescisão) [VALIDAR RH].
+- **Aprovação da diretoria (Q-010, DEC-047):** as solicitações passam pela diretoria, por **unidade de negócio** (Montagem e Tendas), regra **1 de N**: qualquer um dos aprovadores decide sozinho. Aprovadores e unidades são configuração, não código.
+- **Em aberto:** se o fluxo de férias em 3 etapas também passa pela diretoria (Q-044); quais CNPJs formam cada unidade e o que o gerente enxerga (Q-045); com que acesso a diretoria aprova (Q-046).
 - **Regras:** quem aprova não pode ser quem abriu · aprovação tem prazo; vencido, lembra e escala para o RH.
-- **CA1** solicitação que exige diretoria não avança sem a aprovação registrada.
+- **CA1** solicitação que exige diretoria não avança sem a aprovação registrada · **CA2** com dois aprovadores na unidade, a aprovação de um basta e aprovador de outra unidade não aprova (teste negativo).
 
 ### REQ-SOL-005 · Fila do RH — P1
 - Fila única com filtros (tipo, empresa, obra, gestor, prazo, estado), ordenada por **prazo**; ações em massa (aprovar, devolver, enviar à contabilidade).
@@ -142,6 +147,8 @@ Gestor (ou colaborador) cria → RH analisa → [aprovação adicional, se confi
 - **RNF-04 Multi-cliente:** isolamento por conta (tenant) desde o primeiro dia.
 
 ## 3. Perguntas para a gestora de RH
+Q-010 a Q-015 foram **respondidas em 07/12/2026** (`briefing-rh-02-respostas.md`) e incorporadas acima (DEC-047). Continuam abertas Q-043 a Q-046.
+
 | ID | Pergunta |
 |---|---|
 | Q-010 | Quem aprova cada tipo (admissão, rescisão, movimentação, férias)? Existe aprovação da diretoria? |
@@ -151,6 +158,9 @@ Gestor (ou colaborador) cria → RH analisa → [aprovação adicional, se confi
 | Q-014 | Além de CLT e PJ, existem estagiários, temporários ou jovens aprendizes? |
 | Q-015 | Quantos gestores há hoje e cada colaborador tem um gestor fixo? |
 | Q-043 ★ | Quantos colaboradores de obra e de fábrica **não têm e-mail** próprio? Em quais obras estão? O RH consegue entregar em mãos um código de ativação a cada um (inclusive em obra de outro estado), ou precisaria de outra pessoa para isso? (bloqueia o piloto; DEC-035, ADR-002 P4) |
+| Q-044 | O pedido de férias também precisa da diretoria, ou termina na decisão do administrativo? |
+| Q-045 | Quais CNPJs formam a Montagem e a Tendas? O gerente enxerga as equipes dos dois supervisores? |
+| Q-046 | A diretoria vai aprovar dentro da Lida, cada um com o seu login? O prazo de 2 dias do desligamento é em dias úteis ou corridos? |
 
 ## 4. Riscos desta parte
 - **RISK-014:** sem adesão dos gestores, o fluxo volta ao WhatsApp. Mitigação: solicitação pelo celular em 3 toques; RH não aceita pedidos fora da Lida depois da transição.
