@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-08
+- Fundador aprovou as recomendações: DEC-048 a DEC-056 (N1 a N19, PIN, aparelho, papel e QR Code, E3a/E3b, selo, PDF de exemplo). PRDs e backlog atualizados. Revisão do ADR-002 aberta (trilha E).
 - Perguntas pendentes separadas por destinatário em `docs/produto/perguntas-pendentes/` (Aminadabe, contabilidade, iPonto, clínica, jurídico, cliente), com as novas Q-047 a Q-052. Nenhuma foi enviada.
 - Classificação de N1 a N19 em `docs/produto/classificacao-N1-N19.md`, aguardando o fundador. Backlog sem alteração.
 - PRD Parte 2 atualizado com o Briefing de RH 02 e a assinatura (DEC-036 a 047), com o REQ-DOC-010 novo. Parecer da `seguranca-lgpd`: aprovado com ressalvas (A1, A2, A3, A7 e A8 travam a aprovação), em `docs/controle/qa/2026-12-08-PRD-P2-seguranca-lgpd.md`.

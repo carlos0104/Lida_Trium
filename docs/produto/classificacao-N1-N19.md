@@ -1,6 +1,6 @@
 # Classificação dos pedidos N1 a N19 — para aprovação do fundador
 
-08/12/2026 · Status: **Aguardando o fundador.** Nada aqui é requisito nem entrou no backlog. Feita pelo Maestro a partir da seção 4 do roteiro (sem subagente `produto`). Entregas conforme DEC-028; prioridade conforme a convenção do PRD.
+08/12/2026 · Status: **Aprovada pelo fundador em 08/12/2026 (DEC-048)**, com o complemento do N11 (registra a escolha do colaborador para a HE 50%). A divisão da E3 está na DEC-054. Feita pelo Maestro a partir da seção 4 do roteiro (sem subagente `produto`). Entregas conforme DEC-028; prioridade conforme a convenção do PRD.
 
 | ID | Pedido | Versão · Entrega | Prior. | Recomendação | Condição ou atenção |
 |---|---|---|---|---|---|

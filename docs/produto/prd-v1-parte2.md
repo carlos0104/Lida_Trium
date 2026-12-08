@@ -45,7 +45,7 @@ O motor (REQ-DOC-004) também atende a assinatura do cartão/espelho de ponto (R
 ### REQ-DOC-003 · Importação de holerites em PDF — P1
 - **Problema:** os holerites vêm da contabilidade (Domínio); a Lida não calcula folha.
 - **Como funciona:** os holerites chegam do Domínio num **ZIP com um único PDF de todos** (Q-033). O arquivo entra pela Central do contador (REQ-CTB, Parte 4) ou por upload do RH, atrás do conector **`FontePagamentos`**. A Lida associa cada holerite a uma pessoa e gera o envio do REQ-DOC-002. Não altera o conteúdo do holerite.
-- **Separação automática do PDF único:** pedida pelo RH; é o **N9, aguardando aprovação do fundador** e uma amostra anonimizada (texto ou imagem, CPF ou matrícula).
+- **Separação automática do PDF único (N9, entrega 3b):** depende de amostra anonimizada. Se o PDF for imagem, não separa na v1.
 - **Regras:** identificador presente no PDF (CPF ou matrícula) [VALIDAR contabilidade] · associação por CPF (proposta); o que não casa fica em **"não associados"** para o RH e nunca é enviado (proposta) · o RH confere e libera antes de o colaborador ver (proposta) [VALIDAR RH, Q-018] · holerite errado já enviado: REQ-DOC-005.
 - **Campos:** competencia*, empresa_id*, arquivo_origem*, origem* (central_contador | upload_rh), situacao_associacao* (associado | nao_associado), vinculo_id, importado_por*, importado_em*.
 - **CA1** o lote de uma competência fictícia associa cada holerite ao CPF certo e lista os não associados · **CA2** nenhum não associado aparece para colaborador algum · **CA3** contador só importa para empresas liberadas a ele, nem pela API (teste negativo) · **CA4** ZIP inválido, grande demais ou com conteúdo que não é PDF é recusado inteiro.
@@ -57,7 +57,7 @@ O motor (REQ-DOC-004) também atende a assinatura do cartão/espelho de ponto (R
 - **Regras:**
   - **Assinatura (DEC-038):** o colaborador abre o documento, confirma a leitura e digita o **PIN**. Não há código por SMS ou e-mail a cada assinatura. O visual usa o nome do cadastro no estilo escolhido por ele (REQ-DOC-010).
   - **Sem certificado digital** (Q-040). Base: MP 2.200-2/2001, art. 10, § 2º (DEC-043) [VALIDAR jurídico]; a Lei 14.063/2020 é só referência.
-  - PIN errado repetidas vezes bloqueia (DEC-040); número de tentativas e desbloqueio pela trilha E.
+  - PIN errado repetidas vezes gera **bloqueio temporário**, que não impede a assinatura no aparelho do próprio dono (DEC-051); números e prazos pela trilha E.
   - Botão de assinar/dar ciência só ativa depois de abrir o documento (proposta) [VALIDAR jurídico].
   - Sem fornecedor externo de assinatura. Se o jurídico exigir, só com decisão do fundador e atrás de conector (CLAUDE.md §4).
   - **Trilha de auditoria por assinatura (DEC-045):** pessoa, vínculo, fatores usados, hash do documento, data/hora do servidor, IP, aparelho (**próprio ou de terceiro**) e versão do termo aceito. Relatório de auditoria **exportável** para o caso de alguém negar a assinatura. IP e aparelho são do colaborador logado; o anonimato da DEC-029 vale só para a Ouvidoria.
@@ -79,15 +79,16 @@ O motor (REQ-DOC-004) também atende a assinatura do cartão/espelho de ponto (R
 - **Regras:**
   - **Prazo de 3 dias úteis; 2 lembretes automáticos e depois aviso ao gestor** (Q-019). Intervalo entre os lembretes e assinatura depois do prazo [VALIDAR RH] (proposta: pode, marcado "fora do prazo").
   - O aviso ao gestor traz quem está pendente na própria equipe, sem o conteúdo do documento; pendências de documento nos lembretes antes do corte do REQ-SOL-003 [VALIDAR RH].
-  - Notificações no app, e-mail e WhatsApp só com aviso e link (REQ-SOL-007). Nunca levam valor, salário, desconto, período de férias, horários ou motivo de recusa. Citar o tipo ("holerite") no texto [VALIDAR RH]. Custo do lote mensal [VALIDAR custo].
+  - Notificações no app e por e-mail, só com aviso e link (REQ-SOL-007); WhatsApp fica para depois da v1 (N19). Nunca levam valor, salário, desconto, período de férias, horários ou motivo de recusa. Citar o tipo ("holerite") no texto [VALIDAR RH]. Custo do lote mensal [VALIDAR custo].
 - **CA1** o RH vê numa tela quantos e quais faltam no holerite de uma competência fictícia, com filtro por obra · **CA2** abrir o documento muda o item para "visualizado" · **CA3** cobrança em massa só alcança pendentes · **CA4** o item mostra o histórico de cobranças (quando, canal, quem) e o lembrete para quando o item é respondido ou cancelado · **CA5** nenhuma notificação de teste contém valor, salário, data de férias ou horário (teste automatizado) e o link exige login.
 - Fonte: briefing dor 2 e métricas; REQ-SOL-003/007; design-system.md.
 
 ### REQ-DOC-007 · Assinar pelo celular — P1
 - **Problema:** público de fábrica e obra, Android básico e 3G.
 - **Como funciona:** cada colaborador assina **no próprio celular** (DEC-036); não há assinatura feita pelo encarregado. A pendência aparece em Início e Pendências do app; ele toca, vê o PDF dentro do app, confirma e digita o PIN. Depois o documento fica consultável por ele.
+- **Aparelho próprio (DEC-051):** o registrado no primeiro acesso ou na recuperação; qualquer outro é de terceiro.
 - **Celular com problema (DEC-040):** entra em outro aparelho com o próprio CPF e PIN. A sessão fecha sozinha depois de assinar e não fica salva; o comprovante registra **"assinado em aparelho de terceiro"**; o titular é avisado depois no próprio celular e convidado a trocar o PIN; bloqueio após tentativas erradas.
-- **Último recurso (DEC-041):** o gestor anexa a foto do documento assinado em papel, marcado **"assinatura em papel"** [VALIDAR jurídico]. Assinar no computador do RH não é o caminho principal.
+- **Último recurso (DEC-041, DEC-053):** o gestor envia a foto do documento assinado em papel, marcado **"assinatura em papel"** [VALIDAR jurídico], e **não consegue reabri-la**. Assinar no computador do RH não é o caminho principal.
 - **Regras:** da notificação à tela do PIN em até 3 toques (meta de produto, RISK-014) · PDF legível em tela pequena com zoom, sem app externo (proposta) · botões grandes (`.btn lg`) · a foto do papel é dado pessoal: mesmas regras de acesso e auditoria do documento.
 - **CA1** em Android básico com 3G simulado, um holerite fictício chega à tela do PIN em até 3 toques e é assinado · **CA2** o documento assinado fica consultável pelo colaborador com a data do ato · **CA3** colaborador não vê documento de outra pessoa (teste negativo, REQ-DOC-008) · **CA4** em aparelho de terceiro, depois de assinar não resta sessão utilizável (voltar, recarregar e reabrir pedem CPF e PIN) e o comprovante registra o aparelho de terceiro · **CA5** o gestor só anexa papel de pessoa da própria equipe, e o item fica marcado "assinatura em papel" (teste negativo fora da equipe).
 - Fonte: RNF-01; briefing ("celular primeiro"); design-system.md; DEC-027.
@@ -100,11 +101,17 @@ O motor (REQ-DOC-004) também atende a assinatura do cartão/espelho de ponto (R
 | Colaborador | Só os próprios documentos |
 | Contador | Só o que importou pela Central, das empresas liberadas; ver assinaturas [VALIDAR contabilidade] |
 | Administrador da conta | Configurações; conteúdo de documento sensível não (proposta) [VALIDAR RH] |
-- **Regras:** escopo do gestor igual ao REQ-NUC-006 · abertura de documento sensível por quem não é o titular gera auditoria (REQ-NUC-007); abertura pelo titular gera "visualizado" · arquivos criptografados em repouso (RNF-02) e isolados por tenant (RNF-04; DEC-025) · **comprovante (DEC-042):** o PDF assinado ganha uma **página final** com nome, **CPF parcial**, data e hora, código de verificação, **hash** do documento, aparelho (próprio ou de terceiro) e **QR Code** para conferência; o que a conferência mostra e quem acessa são definidos com a segurança · o RH recupera por item ou em massa por envio, pessoa ou período (proposta); toda exportação é auditada · colaborador baixa o próprio comprovante (proposta, REQ-NUC-008) [VALIDAR RH] · mudança de permissão ou RLS segue a trilha E (CLAUDE.md §6; DEC-031).
+- **Regras:** escopo do gestor igual ao REQ-NUC-006 · abertura de documento sensível por quem não é o titular gera auditoria (REQ-NUC-007); abertura pelo titular gera "visualizado" · arquivos criptografados em repouso (RNF-02) e isolados por tenant (RNF-04; DEC-025) · **comprovante (DEC-042):** o PDF assinado ganha uma **página final** com nome, **CPF parcial**, data e hora, código de verificação, **hash** do documento, aparelho (próprio ou de terceiro) e **QR Code** para conferência; a conferência segue a DEC-053 · o RH recupera por item ou em massa por envio, pessoa ou período (proposta); toda exportação é auditada · colaborador baixa o próprio comprovante (proposta, REQ-NUC-008) [VALIDAR RH] · mudança de permissão ou RLS segue a trilha E (CLAUDE.md §6; DEC-031).
 - **CA1** o RH responde "quem viu o holerite da competência X da pessoa fictícia Y" · **CA2** colaborador A não abre documento de B trocando o ID na URL ou na API (teste negativo) · **CA3** gestor vê pendências da equipe e não de pessoa fora dela, nem pela URL, e não abre PDF de holerite (testes negativos) · **CA4** contador não vê documentos de empresa não liberada (teste negativo) · **CA5** o RH exporta numa operação os holerites assinados de uma competência fictícia com evidência, e a exportação aparece na auditoria; gestor não exporta (teste negativo).
 - Fonte: papéis da Parte 1; REQ-NUC-006/007/008; RNF-02/04; DEC-025; DEC-031.
 
-- **Pacote de comprovantes para clientes** (por obra/cliente e competência) é o **N8, aguardando aprovação do fundador**.
+- **Pacote de comprovantes para clientes (N8, entrega 3b):** por obra/cliente e competência, exportado manualmente pelo RH e auditado. Só depois da base legal do jurídico (Q-052).
+- **Selo da plataforma no PDF (DEC-055):** obrigatório antes de dado real; certificado e titular a decidir.
+- **Conferência por QR Code (DEC-053):** responde só se é válido, data, hora e hash; sem nome, CPF, tipo ou conteúdo.
+
+### REQ-DOC-011 · Pedido recorrente de documento ao colaborador (N15, entrega 3b) — P2
+- O RH pede um documento ao colaborador, que o envia pelo app; o **comprovante de endereço** é pedido **a cada 3 meses**, mesmo sem mudança.
+- **CA1** o pedido volta a ser aberto 3 meses depois do último atendimento (proposta) · **CA2** colaborador não vê o documento de outro (teste negativo).
 
 ### REQ-DOC-009 · Desligamento e retenção — P1
 - **Regras:** o REQ-NUC-006 tira o acesso do colaborador na data do desligamento (ex-colaborador é v2). Itens pendentes nessa data e documentos do fim do vínculo (ex.: último holerite, último espelho de ponto): cancelar, colher por outro meio ou manter acesso restrito até responder [VALIDAR RH]. A última opção conflita com o REQ-NUC-006 (ver Observações para a Parte 1) · retenção por tipo conforme REQ-NUC-008 [VALIDAR jurídico]; nada é apagado pela interface antes do prazo (proposta).
@@ -112,9 +119,9 @@ O motor (REQ-DOC-004) também atende a assinatura do cartão/espelho de ponto (R
 - Fonte: REQ-NUC-006/008; CLAUDE.md §3.
 
 ### REQ-DOC-010 · Primeiro acesso: termo, estilo da assinatura e PIN — P0
-- **Como funciona:** no primeiro acesso, com o código (SMS, e-mail ou entregue pelo RH; DEC-039), o colaborador aceita o **termo de adesão à assinatura eletrônica** (DEC-044), **escolhe o estilo** da assinatura (DEC-037) e **cria o PIN** (DEC-038). O mesmo código serve para recuperar o PIN.
+- **Como funciona:** no primeiro acesso, **no próprio aparelho**, com o código (SMS, e-mail ou entregue pelo RH; DEC-039), o colaborador aceita o **termo de adesão** (DEC-044), **escolhe o estilo** da assinatura (DEC-037) e **cria o PIN** (DEC-038, DEC-049). O mesmo código serve para recuperar o PIN. **Código gerado pelo RH (DEC-050):** fica registrado quem gerou, com recibo do colaborador; toda mudança de PIN avisa o titular.
 - **Regras:** o nome vem do cadastro e não é digitado; desenhar a assinatura é opção secundária; fontes de licença livre e com acentuação · o termo aceito fica guardado com versão, data e hora; texto [VALIDAR jurídico] · SMS depende de custo validado (DEC-035) · o PIN nunca é visível ao RH, ao gestor nem a log, e ninguém o define pelo colaborador (R11 do ADR-002) · tamanho do PIN, armazenamento, tentativas e recuperação: trilha E.
-- **CA1** sem aceitar o termo não há assinatura · **CA2** o estilo escolhido aparece com o nome do cadastro, com acentos · **CA3** o RH não vê nem define o PIN (teste negativo) · **CA4** recuperar o PIN exige código novo e gera evento de auditoria.
+- **CA1** sem aceitar o termo não há assinatura · **CA2** o estilo escolhido aparece com o nome do cadastro, com acentos · **CA3** o RH não vê nem define o PIN (teste negativo) · **CA4** recuperar o PIN exige código novo, gera evento de auditoria e avisa o titular · **CA5** o código gerado pelo RH mostra quem gerou e o recibo.
 - Fonte: DEC-037 a DEC-040, DEC-044.
 
 ### Ligações e dependências futuras
@@ -171,13 +178,13 @@ O período de apuração é do **dia 1 ao dia 30**, e o colaborador confere até
 ### REQ-PON-005 · Ocorrências e ajustes de jornada — P1
 - **Problema:** faltas, atrasos e ajustes chegam por WhatsApp e planilha, perto do fechamento (briefing dores 1 e 3).
 - **Como funciona:** ocorrência = solicitação do tipo **"Ajuste de jornada/ocorrência"** (REQ-SOL-001), com ciclo, versões, prazos e fila dos REQ-SOL-002 a 005. Dois caminhos: (a) o **gestor informa** a ocorrência pelo app; (b) o **colaborador pede ajuste** de marcação (dia, horário, justificativa) → o gestor aprova ou reprova → o RH corrige **no iPonto** (Q-028, Q-029). A aprovação do gestor **não altera o ponto oficial**. Se esses caminhos também passam pela diretoria: Q-044.
-- **Tipos (Q-027):** atestado médico; falta justificada; falta injustificada; folga compensada; serviço externo; viagem a trabalho; ausência de marcação; horas extras; folga por viagem a trabalho; folga por 7 dias seguidos de jornada. **Folga concedida pela empresa**, com motivo, é o **N12, aguardando aprovação**.
+- **Tipos (Q-027):** atestado médico; falta justificada; falta injustificada; folga compensada; serviço externo; viagem a trabalho; ausência de marcação; horas extras; folga por viagem a trabalho; folga por 7 dias seguidos de jornada. E **folga concedida pela empresa**, com motivo (N12).
 - **Campos (propostos) [VALIDAR RH]:** vinculo_id*, competencia*, datas*, tipo*, motivo*, horario_informado (se o tipo pedir), anexo, solicitante*, estado* (REQ-SOL-002).
 - **Regras:**
   - Informa o gestor do vínculo (equipe, em qualquer obra; DEC-047). RH lançar direto [VALIDAR RH].
   - A Lida não altera marcação nem calcula horas ou valores. Marcação errada: o RH corrige no iPonto; reimportação e nova assinatura [VALIDAR RH, Q-029].
-  - **Horas extras e banco de horas:** a Peniel trabalha com 20% (adicional noturno), 50%, 100% e interjornada; a de 100% é sempre paga e a de 50% vai para banco se o colaborador quiser. Separar banco e pagamento na Lida é o **N11, aguardando aprovação**; a Lida **não calcula** horas (DEC-012, DEC-017), só poderia registrar o que vier do iPonto ou for informado.
-  - **Atestado como anexo da ocorrência na v1** (Q-030). É **dado de saúde**: criptografado, sem acesso do gestor depois do envio (proposta) [VALIDAR RH], abertura auditada (RNF-02; REQ-NUC-007) e **revisão do `seguranca-lgpd` antes da construção**. A visão de recebidos, pendentes e processados é o **N4, aguardando aprovação**.
+  - **Horas extras e banco de horas:** a Peniel trabalha com 20% (adicional noturno), 50%, 100% e interjornada; a de 100% é sempre paga e a de 50% vai para banco se o colaborador quiser. **N11 (DEC-048):** o resumo do mês para a contabilidade registra as horas por percentual e a **escolha do colaborador** (HE 50% para banco ou pagamento); a Lida **não calcula** horas (DEC-012, DEC-017): registra o que vier do iPonto ou for informado. Como e quando ele escolhe: Q-049.
+  - **Atestado como anexo da ocorrência na v1** (Q-030). É **dado de saúde**: criptografado, sem acesso do gestor depois do envio (proposta) [VALIDAR RH], abertura auditada (RNF-02; REQ-NUC-007) e **revisão do `seguranca-lgpd` antes da construção**. O RH vê os atestados como **recebidos, pendentes de conferência e processados** (N4).
 - **CA1** gestor abre ocorrência a partir do espelho com os campos preenchidos e ela aparece na fila do RH (REQ-SOL-005) · **CA2** gestor não abre ocorrência para pessoa fora da equipe, nem montando a requisição na mão (teste negativo) · **CA3** ocorrência aprovada não se edita; a mudança cria versão 2 com motivo e notifica o RH · **CA4** a marcação exibida é sempre a importada.
 - Fonte: REQ-SOL-001 a 005; integracoes.md ("gestor lança ocorrências antes do corte"); DEC-017.
 
@@ -196,7 +203,7 @@ O período de apuração é do **dia 1 ao dia 30**, e o colaborador confere até
 ### REQ-PON-008 · Ocorrências no pacote do mês — P1
 - **Como funciona:** ao fechar a competência, as ocorrências aprovadas entram no **pacote do mês** da empresa (REQ-SOL-006), com as demais solicitações e, se a contabilidade pedir, os arquivos ou espelhos do iPonto.
 - **Regras:** a Lida envia fatos, não valores calculados (CLAUDE.md §3) · enquanto o leiaute do Domínio não for confirmado, planilha padronizada ou PDF (integracoes.md); colunas e anexos [VALIDAR contabilidade] · evitar envio em dobro se a contabilidade já recebe o ponto direto [VALIDAR contabilidade] · devolução da contabilidade gera pendência para o RH (REQ-SOL-006).
-- **CA1** o pacote de 10/2026 da empresa fictícia lista todas as ocorrências aprovadas da competência e nenhuma de outra empresa · **CA2** contador só vê pacotes das empresas liberadas (teste negativo) · **CA3** o pacote não tem valor monetário nem total de horas calculado pela Lida.
+- **CA1** o pacote de 10/2026 da empresa fictícia lista todas as ocorrências aprovadas da competência e nenhuma de outra empresa · **CA2** contador só vê pacotes das empresas liberadas (teste negativo) · **CA3** o pacote não tem valor monetário nem total de horas calculado pela Lida · **CA4** o resumo mostra a escolha do colaborador para a HE 50% (N11).
 - Fonte: REQ-SOL-006; integracoes.md (Domínio); DEC-012.
 
 ### REQ-PON-009 · Permissões, auditoria e LGPD do ponto — P0
@@ -278,17 +285,8 @@ A Aminadabe conduz todas as conversas, inclusive com a contabilidade, o forneced
 | Q-041 | Qual o efeito de uma recusa (ex.: aviso de férias)? A ciência do espelho pode ser registrada com discordância, e a discordância deve constar no documento? |
 | Q-042 | Por quanto tempo guardar documentos assinados (inclusive substituídos e de desligados), AFD, AEJ, espelhos, ciências e ocorrências? |
 
-## 3A. Ressalvas de segurança que travam a aprovação desta parte
-Parecer em `docs/controle/qa/2026-12-08-PRD-P2-seguranca-lgpd.md` (aprovado com ressalvas). As correções são **propostas** até o fundador decidir.
-| Ressalva | Requisito | Proposta |
-|---|---|---|
-| A1 · o RH poderia assinar no lugar do colaborador usando o código que ele mesmo gera | REQ-DOC-010 | Registrar quem gerou o código, recibo do titular, aviso de troca de PIN e marca nas assinaturas seguintes |
-| A2 · não está definido o que é aparelho próprio | REQ-DOC-007 | Próprio = aparelho registrado no primeiro acesso ou na recuperação |
-| A3 · colega pode travar o PIN de outro sabendo o CPF | REQ-DOC-004 | Contadores separados e bloqueio temporário; erro de entrada não trava o aparelho próprio |
-| A7 · conferência por QR Code sem regra | REQ-DOC-008 | Responder só válido/inválido, data, hora e hash |
-| A8 · a foto do papel expõe o holerite ao gestor | REQ-DOC-007 | Gestor só envia, não reabre; RH confere |
-
-As ressalvas A4 a A6 e A9 a A12 valem antes de construir ou antes de dado real.
+## 3A. Ressalvas de segurança
+Parecer em `docs/controle/qa/2026-12-08-PRD-P2-seguranca-lgpd.md`. As cinco que travavam a aprovação foram decididas: A1 (DEC-049, 050), A2 e A3 (DEC-051), A7 e A8 (DEC-053). Seguem como **propostas**: marcar no comprovante a assinatura feita logo após troca de PIN, conferência da foto pelo RH e hash encadeado. A4 a A6 e A9 a A12 valem antes de construir ou antes de dado real.
 
 ## 4. Riscos desta parte
 - **RISK-019 · Validade jurídica indefinida.** Sem a Q-040, a Peniel pode seguir imprimindo "por garantia" e a dor 2 não diminui. Mitigação: levar Q-040 a Q-042 ao jurídico antes da entrega 3 (DEC-028); fornecedor externo só com decisão do fundador e atrás de conector.

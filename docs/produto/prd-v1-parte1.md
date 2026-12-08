@@ -38,7 +38,7 @@ Produto: **Lida**. Assistente de IA: **Lida IA**.
 - **Problema:** a Peniel tem 6 CNPJs, 3 com colaboradores; hoje controla tudo em planilhas.
 - **Como funciona:** uma conta Lida (o grupo) com N empresas: CNPJ, razão social, nome fantasia, endereço, situação (ativa, inativa, aguardando inativação), contabilidade responsável.
 - **Regras:** CNPJ único na conta e validado pelo dígito verificador · empresa inativa não aceita novos vínculos, mas mantém o histórico · não inativa com vínculos ativos (lista as pessoas).
-- **Campos:** cnpj*, razao_social*, nome_fantasia, endereco, situacao*, contabilidade_id, data_inativacao.
+- **Campos:** cnpj*, razao_social*, nome_fantasia, endereco, situacao*, contabilidade_id, data_inativacao, signatario_contrato (N14: quem assina o contrato por aquele CNPJ).
 - **CA1** CNPJ inválido ou duplicado rejeitado com mensagem clara · **CA2** não inativa empresa com vínculo ativo; mostra pendências · **CA3** relatórios filtram por empresa.
 
 ### REQ-NUC-002 · Unidades e obras — P0
@@ -56,6 +56,7 @@ Produto: **Lida**. Assistente de IA: **Lida IA**.
 - **Problema:** 70 CLT e 15 PJ; o PJ não tem folha, mas tem contrato, documentos e precisa de acesso à obra.
 - **Pessoa:** dados pessoais únicos, identificador global (DEC-013) e CPF. **Vínculo:** pessoa × empresa, tipo **CLT** ou **PJ** (só esses dois; Q-014, DEC-047), com cargo, local principal, gestor, início/fim, situação e, se PJ, CNPJ do prestador e contrato. Vínculos sucessivos (recontratação) ou, raramente, simultâneos.
 - **Situações:** `pré-admissão → ativo → afastado → ativo → em desligamento → desligado`.
+- **Adiantamento (N6):** a opção de receber é registrada no vínculo na admissão e não muda depois; correção de erro em aberto (Q-047).
 - **Regras:** CPF único por conta e validado · dados pessoais (nome, CPF, nascimento, contato, endereço, bancários, dependentes) na pessoa; cargo, local e gestor no vínculo · bancários, dependentes e salário são **sensíveis** · PJ fora do pacote da folha, mas conta no quadro.
 - **Eventos:** `colaborador.admitido`, `colaborador.alterado`, `colaborador.afastado`, `colaborador.desligado`, com dados mínimos.
 - **CA1** quadro mostra CLT e PJ separados · **CA2** recontratar reaproveita a pessoa e cria novo vínculo · **CA3** eventos gravados a cada mudança de situação.
@@ -68,7 +69,7 @@ Produto: **Lida**. Assistente de IA: **Lida IA**.
 ### REQ-NUC-006 · Usuários, login e perfis — P0
 - Colaborador entra com **CPF + código de uso único** (sem senha). RH, gestor e administrador: e-mail, senha e **2FA por app** (padrão do CRM Trium). Permissão = papel + **escopo** (empresas, locais, equipe).
 - **Canal do código (revisado pela DEC-035, 29/11/2026):** durante o desenvolvimento, só **e-mail**. Antes do piloto, a v1 precisa de um caminho **sem custo** para quem não tem e-mail: **código de ativação gerado pelo RH e entregue em mãos**. Esse desenho passa pela trilha E (ADR-002, P4 e R11), e os atalhos proibidos continuam proibidos. SMS/WhatsApp ficam para depois, com custo validado [VALIDAR custo] (RISK-015). Quantos não têm e-mail: Q-043 ★.
-- **PIN de assinatura (DEC-038 a DEC-040):** o colaborador cria um PIN no primeiro acesso, usa-o para assinar e para entrar em aparelho de terceiro; o código fica para o primeiro acesso e a recuperação do PIN. Muda o "sem senha" acima. Desenho pela trilha E antes de implementar; se o PIN também substitui o código no login do próprio aparelho está em aberto.
+- **PIN de assinatura (DEC-038 a 040, 049, 052):** o colaborador cria o PIN no próprio aparelho, no primeiro acesso; o RH nunca o vê nem define. Serve para assinar e para entrar em aparelho de terceiro. No próprio aparelho o login continua sendo CPF + código. Desenho pela trilha E (revisão do ADR-002).
 - **Regras:** gestor só acessa pessoas da própria **equipe** (gestor do vínculo); o acesso acompanha a pessoa entre obras (Q-015, DEC-047) · desligado perde o acesso de colaborador na data do desligamento (portal do ex-colaborador na v2) · sessão do colaborador 30 dias no PWA; do RH, gestor e admin 8 horas; ambas absolutas, sem renovar com o uso (DEC-034) [VALIDAR RH].
 - **CA1** gestor não abre, nem pela URL, pessoa fora do escopo (teste negativo obrigatório) · **CA2** login por código funciona em Android básico com 3G · **CA3** (antes do piloto) colaborador sem e-mail consegue o primeiro acesso com o código de ativação entregue pelo RH.
 
@@ -97,10 +98,11 @@ Gestor (ou colaborador) cria → RH analisa → [aprovação adicional, se confi
 | Tipo | Quem abre | Campos específicos |
 |---|---|---|
 | Férias | Colaborador (sugere a data) ou gestor | Período(s), abono pecuniário, adiantamento do 13º |
-| Admissão (vaga aprovada) | Gestor | Cargo, local/obra, salário proposto, data desejada, motivo |
+| Admissão / solicitação de vaga (N1) | Gestor | Cargo, quantidade, empresa, local/obra, salário proposto, data desejada, justificativa |
+| Pagamento excepcional (N2) | Gestor | Anexo e justificativa; a Lida registra e envia, não paga nem calcula |
 | Rescisão/desligamento | Gestor | Tipo, data, aviso (trabalhado/indenizado), motivo |
-| Movimentação | Gestor | Cargo, salário, local/obra ou gestor; vigência |
-| Alteração cadastral | Colaborador | Campo, valor novo, comprovante |
+| Movimentação | Gestor | Cargo, salário, local/obra, gestor ou **empresa (transferência entre CNPJs, N5)**; vigência. Cargo ou salário exigem a avaliação do supervisor anexada (N3), dado sensível |
+| Alteração cadastral | Colaborador | Campo, valor novo, comprovante obrigatório (N7): endereço (residência), conta (comprovante bancário), cônjuge (certidão de casamento ou união estável), filhos (certidão com CPF) |
 | Ajuste de jornada/ocorrência | Gestor (ocorrência); colaborador (pedido de ajuste de marcação) | Ligado ao Ponto (Parte 2) |
 | Documento individual com assinatura (ex.: aviso de férias) | RH | Parte 2; comunicado em massa é v1.1 |
 
@@ -132,7 +134,7 @@ Gestor (ou colaborador) cria → RH analisa → [aprovação adicional, se confi
 - **CA1** cada solicitação mostra em que ponto está na contabilidade.
 
 ### REQ-SOL-007 · Notificações — P1
-- Canais: no app, e-mail e **WhatsApp só para avisos e links**. Eventos: nova solicitação, devolução, aprovação, prazo chegando, atraso, devolução da contabilidade.
+- Canais: no app e e-mail. Avisos por **WhatsApp ficam para depois da v1** (N19, DEC-048). Eventos: nova solicitação, devolução, aprovação, prazo chegando, atraso, devolução da contabilidade. **Resumo diário por e-mail às 8h** com as pendências abertas (N18): só contagem e link.
 - **Regra:** notificação nunca carrega dado sensível no texto; só o link.
 
 ### REQ-SOL-008 · Lida IA nas solicitações — P2 (v1.2)
