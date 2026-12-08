@@ -1,4 +1,4 @@
-# Estado do projeto — 01/12/2026
+# Estado do projeto — 08/12/2026
 
 **Resumo:** a Lida está desenhada e prototipada, mas **sem código de produção**. Fase 3 (PRD) em andamento.
 
@@ -7,7 +7,7 @@
 | 0 Briefing | Concluída | Briefing e retorno do RH (`docs/produto/briefing-rh-peniel.md`) |
 | 1 Pesquisa | Aprovada; falta a Caju na matriz (D-210) | Benchmarks GPSvc/SmartVC (projeto Claude) |
 | 2 Estratégia | Aprovada, com MVP revisado | DEC-014 |
-| 3 PRD | **Parte 1 aprovada (DEC-033)**; Parte 2 aguardando aprovação; Partes 3 e 4 não escritas | `docs/produto/prd-v1-parte1.md`, `prd-v1-parte2.md` |
+| 3 PRD | **Parte 1 aprovada (DEC-033)**; Parte 2 revisada em 08/12, aguardando aprovação (5 ressalvas de segurança travam); Partes 3 e 4 não escritas | `docs/produto/prd-v1-parte1.md`, `prd-v1-parte2.md` |
 | 4 UX/UI | Adiantada: protótipo v3 com todas as telas da v1 e design system v0.4 | `docs/produto/design-system.md` |
 | 5 Arquitetura | Decisões iniciais (DEC-025 a 028); ADR-001 aceito; **ADR-002 (estrutura, autenticação, RLS) aceito (DEC-034)**; REQ-NUC-006 revisado (DEC-035) | `docs/arquitetura/adr/`, `docs/controle/checklists/E-ADR-002.md`, `docs/produto/decisoes.md` |
 | 6 em diante | Não iniciadas | — |
@@ -25,6 +25,12 @@
 | Central do contador | Prototipado · PRD Parte 4 pendente |
 | Ouvidoria | Decidido (DEC-029) e prototipado |
 | NR-01 psicossocial | Decidido (DEC-030) e prototipado |
+
+## Pendências de 08/12
+- **Carlos:** aprovar a classificação de N1 a N19; decidir as ressalvas A1, A2, A3, A7 e A8 e os três pontos do parecer; depois, aprovar o PRD Parte 2.
+- **Trilha E:** revisar o ADR-002 (PRE-10).
+- **Enviar:** perguntas de `docs/produto/perguntas-pendentes/`.
+- **PDF de exemplo** da assinatura (roteiro, §6 item 6): não produzido.
 
 ## Bloqueios para começar o código
 1. ~~Aprovação do PRD Parte 1~~ (DEC-033) e ~~ADR-002~~ (DEC-034): resolvidos. **OT-001** (`docs/controle/ots/OT-001.md`), dono do banco local sem superusuário: implementada e revisada (aprovada com ressalvas, 29/11); Carlos aplicou no `.pgdata` dele (A3) e aprovou o checklist em 01/12 (saída anexada em `docs/controle/qa/`); parecer da `seguranca-lgpd` salvo (aprovado com ressalvas); governança conferiu em 01/12; mergeada na `main` em 01/12/2026. Falta a aprovação do fundador para dar a OT por encerrada. **OT-002** (`docs/controle/ots/OT-002.md`, A1 e A2, com S1 e S3 da segurança) enviada ao **DEV**; é pré-requisito antes das primeiras tabelas, junto com S2, S4 e S5 (S2 e S5 aguardam o Carlos)
