@@ -118,7 +118,7 @@ Gestor (ou colaborador) cria → RH analisa → [aprovação adicional, se confi
 
 ### REQ-SOL-004 · Regras de aprovação — P1
 - **Aprovação da diretoria (Q-010, DEC-047):** as solicitações passam pela diretoria, por **unidade de negócio** (Montagem e Tendas), regra **1 de N**: qualquer um dos aprovadores decide sozinho. Aprovadores e unidades são configuração, não código.
-- **Em aberto:** se o fluxo de férias em 3 etapas também passa pela diretoria (Q-044); quais CNPJs formam cada unidade e o que o gerente enxerga (Q-045); com que acesso a diretoria aprova (Q-046).
+- **Em aberto:** se férias, ajuste de ponto e ocorrências também passam pela diretoria (Q-044); quais CNPJs formam cada unidade e o que o gerente enxerga (Q-045); com que acesso a diretoria aprova (Q-046).
 - **Regras:** quem aprova não pode ser quem abriu · aprovação tem prazo; vencido, lembra e escala para o RH.
 - **CA1** solicitação que exige diretoria não avança sem a aprovação registrada · **CA2** com dois aprovadores na unidade, a aprovação de um basta e aprovador de outra unidade não aprova (teste negativo).
 
@@ -158,7 +158,7 @@ Q-010 a Q-015 foram **respondidas em 07/12/2026** (`briefing-rh-02-respostas.md`
 | Q-014 | Além de CLT e PJ, existem estagiários, temporários ou jovens aprendizes? |
 | Q-015 | Quantos gestores há hoje e cada colaborador tem um gestor fixo? |
 | Q-043 ★ | Quantos colaboradores de obra e de fábrica **não têm e-mail** próprio? Em quais obras estão? O RH consegue entregar em mãos um código de ativação a cada um (inclusive em obra de outro estado), ou precisaria de outra pessoa para isso? (bloqueia o piloto; DEC-035, ADR-002 P4) |
-| Q-044 | O pedido de férias também precisa da diretoria, ou termina na decisão do administrativo? |
+| Q-044 | Férias, ajuste de ponto e ocorrências também precisam da diretoria, ou terminam na decisão do administrativo? |
 | Q-045 | Quais CNPJs formam a Montagem e a Tendas? O gerente enxerga as equipes dos dois supervisores? |
 | Q-046 | A diretoria vai aprovar dentro da Lida, cada um com o seu login? O prazo de 2 dias do desligamento é em dias úteis ou corridos? |
 

@@ -24,3 +24,5 @@
 | RISK-034 | IP e dispositivo em auditoria imutável por 5 anos sem base legal/retenção validadas | P12 e R18 antes do primeiro dado real; menção no aviso de privacidade | Aberto |
 | RISK-035 | Ouvidoria herdar a captura de IP da base (DEC-029) | Helpers com opção de não gravar IP (R19); ADR próprio da ouvidoria | Aberto |
 | RISK-036 | Superusuário no banco local esconde erro de RLS | Primeira OT da Entrega 1: `lida_dono` sem superusuário e `db-check` ampliado (ADR-002) | Aberto |
+| RISK-037 | Assinatura negada: o RH controla o código que cria ou troca o PIN (parecer P2, A1) | Registro e recibo do código, aviso de troca, marca nas assinaturas seguintes; a decidir antes de aprovar o PRD P2 | Aberto |
+| RISK-038 | Bloqueio malicioso do PIN por quem sabe o CPF do colega (parecer P2, A3) | Contadores separados e bloqueio temporário; a decidir | Aberto |
