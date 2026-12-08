@@ -28,7 +28,9 @@
 
 ## Pendências de 08/12
 - **Carlos:** aprovar a classificação de N1 a N19; decidir as ressalvas A1, A2, A3, A7 e A8 e os três pontos do parecer; depois, aprovar o PRD Parte 2.
-- **Trilha E:** revisar o ADR-002 (PRE-10).
+- **Trilha E (OT-003):** revisão do ADR-002 proposta (versão 2). Faltam as decisões do Carlos (P-R1 a P-R9), revisão final do DBA e da segurança e o checklist estrutural.
+- **Risco a provar:** funções com dono `lida_auth` podem colidir com o `db:check` da OT-002 (seção 6 da revisão).
+- **Selo do PDF:** decidir certificado e titular (`docs/produto/selo-pdf-opcoes.md`).
 - **Enviar:** perguntas de `docs/produto/perguntas-pendentes/`.
 - **PDF de exemplo** da assinatura (roteiro, §6 item 6): não produzido.
 

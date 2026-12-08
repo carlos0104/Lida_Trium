@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-08
+- OT-003: revisão 1 do ADR-002 na versão 2 (`docs/arquitetura/adr/ADR-002-rev1-pin-salario-escopo.md`), com os pareceres do DBA e da seguranca-lgpd sobre a versão 1 incorporados. A versão 2 não foi revisada e não tem checklist estrutural. Aguarda P-R1 a P-R9.
 - Fundador aprovou as recomendações: DEC-048 a DEC-056 (N1 a N19, PIN, aparelho, papel e QR Code, E3a/E3b, selo, PDF de exemplo). PRDs e backlog atualizados. Revisão do ADR-002 aberta (trilha E).
 - Perguntas pendentes separadas por destinatário em `docs/produto/perguntas-pendentes/` (Aminadabe, contabilidade, iPonto, clínica, jurídico, cliente), com as novas Q-047 a Q-052. Nenhuma foi enviada.
 - Classificação de N1 a N19 em `docs/produto/classificacao-N1-N19.md`, aguardando o fundador. Backlog sem alteração.
