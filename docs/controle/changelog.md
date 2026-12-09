@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-08
+- OT-002: revisão do REVISOR (Opus) **LIBERADO** para a aprovação do Carlos. Critérios 1 a 5 refeitos em cluster temporário na 5499, sem achado bloqueante. Observações O1 e O2 em `docs/controle/qa/2026-12-08-OT-002-revisor.md`. Sem merge.
+- OT-002 (ajuste): provado que o `lida_dono` não transfere função ao `lida_auth` sem filiação; passo do administrador `npm run db:donos-auth` (lista fixa, ainda vazia) e `db:check` conferindo funções `SECURITY DEFINER` e `pg_db_role_setting` (S2, a confirmar pelo Carlos). S4 fica para a Entrega 1; S5 pendente. Sem merge.
 - Noite 08/12: ADR-002 rev. 1 v2 aprovada provisoriamente na branch `noite-2026-12-08` (DEC-057); D3 completado; checklist em `docs/controle/checklists/E-OT-003.md`.
 - OT-003: revisão 1 do ADR-002 na versão 2 (`docs/arquitetura/adr/ADR-002-rev1-pin-salario-escopo.md`), com os pareceres do DBA e da seguranca-lgpd sobre a versão 1 incorporados. A versão 2 não foi revisada e não tem checklist estrutural. Aguarda P-R1 a P-R9.
 - Fundador aprovou as recomendações: DEC-048 a DEC-056 (N1 a N19, PIN, aparelho, papel e QR Code, E3a/E3b, selo, PDF de exemplo). PRDs e backlog atualizados. Revisão do ADR-002 aberta (trilha E).
@@ -14,6 +16,7 @@
 - Respostas do Briefing de RH 02 recebidas (Aminadabe): texto original em `docs/produto/briefing-rh-02-original.md` e análise com impacto no PRD em `docs/produto/briefing-rh-02-respostas.md` (Q-010 a Q-015 resolvidas; Q-016 a Q-034 parcialmente; 19 pedidos novos N1 a N19 para classificar).
 
 ## 2026-12-01
+- OT-002 implementada na branch `ot-002-db-check-filiacao-e-trava-pgdata`, sem merge e ainda sem revisão do REVISOR: `db:check` conferindo filiações e `REPLICATION`; `db.mjs` com `NOREPLICATION`, revogação das filiações na subida e trava de `LIDA_PGDATA` por identidade da pasta. Checklist em `docs/controle/checklists/E-OT-002.md`. S2, S4 e S5 seguem propostos.
 - OT-001 mergeada na `main` (governança liberou em 01/12, depois do parecer da segurança e da aprovação do Carlos). Aprovação do fundador ainda pendente para encerrar a OT. OT-002 enviada ao DEV.
 - OT-001: parecer da `seguranca-lgpd` salvo em `docs/controle/qa/2026-12-01-OT-001-seguranca-lgpd.md` (aprovado com ressalvas S1 a S8; S1, S2, S4 e S5 são pré-requisito antes das primeiras tabelas). Saída do banco do Carlos anexada em `docs/controle/qa/2026-12-01-OT-001-banco-carlos.txt`.
 - OT-002 ajustada pelo parecer: A2 inclui `NOREPLICATION` no `db.mjs` (S1) e A1 passa a recusar nomes com ponto ou espaço no final e a não apagar `postmaster.pid` com `LIDA_PGDATA` definida (S3). S2, S4 e S5 ficam propostos, aguardando o Carlos.

@@ -1,0 +1,103 @@
+OT-002 (ajuste) · 08/12/2026 · cluster temporário, porta 5499 · objetos fictícios
+
+== 1. Prova da seção 6 (lida_dono sem filiação) ==
+PostgreSQL 17.10 on x86_64-windows, compiled by msvc-19.44.35226, 64-bit
+[dono] OK      · drop function if exists public.prova_fn()
+[dono] OK      · create function public.prova_fn() returns int language sql security definer set search_path = public, pg_temp as 'select 1'
+[dono] RECUSOU · alter function public.prova_fn() owner to lida_auth
+          42501 must be able to SET ROLE "lida_auth"
+[dono] RECUSOU · set role lida_auth
+          42501 permission denied to set role "lida_auth"
+[dono] RECUSOU · set session authorization lida_auth
+          42501 permission denied to set session authorization "lida_auth"
+[dono] RECUSOU · grant lida_auth to lida_dono
+          42501 permission denied to grant role "lida_auth"
+[dono] OK      · grant create on schema public to lida_auth
+[dono] RECUSOU · alter function public.prova_fn() owner to lida_auth
+          42501 must be able to SET ROLE "lida_auth"
+[dono] OK      · revoke create on schema public from lida_auth
+[dono] OK      · drop function public.prova_fn()
+
+== 2. Passo do administrador e db:check ==
+PASSOU · estado normal · db:check exit 0
+
+# funções SECURITY DEFINER
+PASSOU · função criada pela migração, ainda do lida_dono · db:check exit 1
+         FALHA · lida_test: fx_a() é SECURITY DEFINER e o dono é lida_dono, não lida_auth (npm run db:donos-auth).
+PASSOU · passo do administrador com a lista · ["public.fx_a(): dono passou de lida_dono para lida_auth","public.fx_nao_existe(): ainda não existe"]
+PASSOU · dono ficou lida_auth · "lida_auth"
+PASSOU · depois do passo · db:check exit 0
+PASSOU · passo repetido (idempotente) · ["public.fx_a(): já é do lida_auth"]
+PASSOU · lida_app ainda executa · 1
+PASSOU · lida_dono não altera mais a função (CREATE OR REPLACE) · 42501 must be owner of function fx_a
+PASSOU · nenhuma filiação criada · 0
+PASSOU · dono do schema ainda pode apagar (caminho de volta da migração) · "apagada"
+PASSOU · lista com função que não é DEFINER: recusa tudo · public.fx_invoker(): não é SECURITY DEFINER.
+PASSOU · rollback: fx_b continua do lida_dono · "lida_dono"
+PASSOU · assinatura fora do public: recusa · pg_catalog.now(): só funções do schema public.
+PASSOU · função fora da lista continua denunciada · db:check exit 1
+         FALHA · lida_test: fx_fora() é SECURITY DEFINER e o dono é lida_dono, não lida_auth (npm run db:donos-auth).
+PASSOU · fora da lista não muda de dono · "lida_dono"
+PASSOU · EXECUTE para PUBLIC (padrão do Postgres) · db:check exit 1
+         FALHA · lida_test: fx_c() não pode ter EXECUTE para PUBLIC.
+PASSOU · sem search_path · db:check exit 1
+         FALHA · lida_test: fx_d() precisa de SET search_path = public, pg_temp.
+PASSOU · search_path diferente do ADR · db:check exit 1
+         FALHA · lida_test: fx_d() precisa de SET search_path = public, pg_temp.
+PASSOU · controle restaurado · db:check exit 0
+
+# regressão: filiação continua recusada
+PASSOU · grant lida to lida_app · db:check exit 1
+         FALHA · lida_app não pode ser membro de lida. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · grant lida_auth to lida_dono · db:check exit 1
+         FALHA · lida_dono não pode ser membro de lida_auth. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+
+# ressalvas da segurança
+PASSOU · DEFINER escondida em outro schema · db:check exit 1
+         FALHA · lida_test: fx_s.f() é SECURITY DEFINER e o dono é lida_dono, não lida_auth (npm run db:donos-auth).
+         FALHA · lida_test: fx_s.f() precisa de SET search_path = public, pg_temp.
+         FALHA · lida_test: fx_s.f() não pode ter EXECUTE para PUBLIC.
+PASSOU · procedure na lista: recusa com mensagem · public.fx_p(): só função; procedure não entra na lista.
+PASSOU · controle restaurado · db:check exit 0
+
+# S2 pg_db_role_setting
+PASSOU · alter role lida_app in database lida_dev set app.organizacao_id = '00000000-0000-0000-0000-000000000000' · db:check exit 1
+         FALHA · Configuração fixada para papel lida_app no banco lida_dev: app.organizacao_id. Como administrador, desfaça com ALTER ROLE ... [IN DATABASE ...] RESET ou ALTER DATABASE ... RESET.
+         FALHA · Sessão nova em lida_dev já nasce com app.organizacao_id ou app.usuario_id preenchido.
+PASSOU · alter role lida_app set app.usuario_id = '00000000-0000-0000-0000-000000000000' · db:check exit 1
+         FALHA · Configuração fixada para papel lida_app no banco (todos os bancos): app.usuario_id. Como administrador, desfaça com ALTER ROLE ... [IN DATABASE ...] RESET ou ALTER DATABASE ... RESET.
+         FALHA · Sessão nova em lida_dev já nasce com app.organizacao_id ou app.usuario_id preenchido.
+         FALHA · Sessão nova em lida_test já nasce com app.organizacao_id ou app.usuario_id preenchido.
+PASSOU · alter database lida_test set app.organizacao_id = '00000000-0000-0000-0000-000000000000' · db:check exit 1
+         FALHA · Configuração fixada para papel (todos os papéis) no banco lida_test: app.organizacao_id. Como administrador, desfaça com ALTER ROLE ... [IN DATABASE ...] RESET ou ALTER DATABASE ... RESET.
+         FALHA · Sessão nova em lida_test já nasce com app.organizacao_id ou app.usuario_id preenchido.
+PASSOU · alter role all set app.organizacao_id = '00000000-0000-0000-0000-000000000000' · db:check exit 1
+         FALHA · Configuração fixada para papel (todos os papéis) no banco (todos os bancos): app.organizacao_id. Como administrador, desfaça com ALTER ROLE ... [IN DATABASE ...] RESET ou ALTER DATABASE ... RESET.
+         FALHA · Sessão nova em lida_dev já nasce com app.organizacao_id ou app.usuario_id preenchido.
+         FALHA · Sessão nova em lida_test já nasce com app.organizacao_id ou app.usuario_id preenchido.
+PASSOU · alter role lida_dono set row_security = off · db:check exit 1
+         FALHA · Configuração fixada para papel lida_dono no banco (todos os bancos): row_security. Como administrador, desfaça com ALTER ROLE ... [IN DATABASE ...] RESET ou ALTER DATABASE ... RESET.
+PASSOU · alter role lida_auth set search_path = public · db:check exit 1
+         FALHA · Configuração fixada para papel lida_auth no banco (todos os bancos): search_path. Como administrador, desfaça com ALTER ROLE ... [IN DATABASE ...] RESET ou ALTER DATABASE ... RESET.
+PASSOU · alter system (não aparece em pg_db_role_setting) · db:check exit 1
+         FALHA · Sessão nova em lida_dev já nasce com app.organizacao_id ou app.usuario_id preenchido.
+         FALHA · Sessão nova em lida_test já nasce com app.organizacao_id ou app.usuario_id preenchido.
+PASSOU · controle restaurado · db:check exit 0
+
+TODOS PASSARAM
+
+== 3. db:check final ==
+PostgreSQL 17.10 · conectado como lida_app
+Papel lida_dono · superusuário: false · ignora RLS: false · login: true · cria papel: false · cria banco: false · replicação: false
+Papel lida_app · superusuário: false · ignora RLS: false · login: true · cria papel: false · cria banco: false · replicação: false
+Papel lida_auth · superusuário: false · ignora RLS: false · login: false · cria papel: false · cria banco: false · replicação: false
+Filiações dos três papéis: nenhuma
+Configurações por papel ou banco (pg_db_role_setting): nenhuma
+Banco lida_dev · dono: lida_dono
+Banco lida_test · dono: lida_dono
+listen_addresses = localhost
+Schema public de lida_dev · dono: lida_dono
+Funções SECURITY DEFINER em lida_dev: 0
+Schema public de lida_test · dono: lida_dono
+Funções SECURITY DEFINER em lida_test: 0
+OK · papéis, donos, configurações, funções e rede conferidos.
