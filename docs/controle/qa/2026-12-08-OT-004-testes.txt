@@ -20,3 +20,27 @@ Funções SECURITY DEFINER em lida_test: 0
 OK · papéis, donos, configurações, funções e rede conferidos.
  Test Files  3 passed (3)
       Tests  18 passed (18)
+
+===== Fatia 2 =====
+lida_dev · public.sis_conferir_codigo(text, text): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_criar_confirmacao_2fa(text, text): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_emitir_codigo(text, text, text): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_fila_concluir(uuid, boolean): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_fila_pegar(): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_usar_confirmacao_2fa(text, boolean): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_usuario_por_email(text): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_vincular_acesso(text, text, text): dono passou de lida_dono para lida_auth
+lida_test · public.sis_conferir_codigo(text, text): dono passou de lida_dono para lida_auth
+lida_test · public.sis_criar_confirmacao_2fa(text, text): dono passou de lida_dono para lida_auth
+lida_test · public.sis_emitir_codigo(text, text, text): dono passou de lida_dono para lida_auth
+lida_test · public.sis_fila_concluir(uuid, boolean): dono passou de lida_dono para lida_auth
+lida_test · public.sis_fila_pegar(): dono passou de lida_dono para lida_auth
+lida_test · public.sis_usar_confirmacao_2fa(text, boolean): dono passou de lida_dono para lida_auth
+lida_test · public.sis_usuario_por_email(text): dono passou de lida_dono para lida_auth
+lida_test · public.sis_vincular_acesso(text, text, text): dono passou de lida_dono para lida_auth
+Membros dos três papéis: nenhum
+Funções SECURITY DEFINER em lida_dev: 8
+Funções SECURITY DEFINER em lida_test: 8
+OK · papéis, donos, configurações, funções e rede conferidos.
+ Test Files  4 passed (4)
+      Tests  39 passed (39)

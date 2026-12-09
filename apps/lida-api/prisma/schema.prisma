@@ -7,11 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
-// model prisma_migrations {
-// @@map("_prisma_migrations")
-// }
-
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model rh_alocacoes {
@@ -232,6 +227,7 @@ model sis_membros {
   sis_membro_empresas sis_membro_empresas[]
   sis_organizacoes    sis_organizacoes      @relation(fields: [organizacao_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   sis_usuarios        sis_usuarios          @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sis_sessoes         sis_sessoes[]
 
   @@unique([organizacao_id, id])
   @@unique([organizacao_id, usuario_id])
@@ -252,9 +248,84 @@ model sis_organizacoes {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model sis_usuarios {
-  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome        String
-  email       String?       @unique
-  criado_em   DateTime      @default(now()) @db.Timestamptz(6)
-  sis_membros sis_membros[]
+  id                          String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome                        String
+  email                       String?                       @unique
+  criado_em                   DateTime                      @default(now()) @db.Timestamptz(6)
+  sis_codigos_recuperacao_2fa sis_codigos_recuperacao_2fa[]
+  sis_credenciais             sis_credenciais?
+  sis_membros                 sis_membros[]
+  sis_sessoes                 sis_sessoes[]
+}
+
+/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
+// model prisma_migrations {
+// @@map("_prisma_migrations")
+// }
+
+/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+// model sis_codigos_acesso {
+// }
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sis_codigos_recuperacao_2fa {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id   String       @db.Uuid
+  codigo_hash  String
+  usado_em     DateTime?    @db.Timestamptz(6)
+  sis_usuarios sis_usuarios @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([usuario_id])
+}
+
+/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+// model sis_confirmacoes_2fa {
+// }
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sis_credenciais {
+  usuario_id           String       @id @db.Uuid
+  senha_hash           String?
+  totp_segredo_cifrado String?
+  totp_ativo_em        DateTime?    @db.Timestamptz(6)
+  totp_ultimo_passo    BigInt       @default(0)
+  cpf_hmac             String?      @unique
+  cpf_hmac_versao      Int          @default(1)
+  destino_codigo       String?
+  sis_usuarios         sis_usuarios @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+// model sis_fila_email {
+// }
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sis_limites_requisicao {
+  chave         String   @id
+  janela_inicio DateTime @db.Timestamptz(6)
+  contagem      Int
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sis_sessoes {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id         String       @db.Uuid
+  organizacao_id     String       @db.Uuid
+  tipo               String
+  refresh_hash       String
+  expira_absoluto_em DateTime     @db.Timestamptz(6)
+  mfa_em             DateTime?    @db.Timestamptz(6)
+  revogada_em        DateTime?    @db.Timestamptz(6)
+  ip                 String?
+  dispositivo        String?
+  criada_em          DateTime     @default(now()) @db.Timestamptz(6)
+  sis_membros        sis_membros  @relation(fields: [organizacao_id, usuario_id], references: [organizacao_id, usuario_id], onDelete: NoAction, onUpdate: NoAction)
+  sis_usuarios       sis_usuarios @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([usuario_id])
 }

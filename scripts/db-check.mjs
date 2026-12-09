@@ -2,6 +2,7 @@
 // Qualquer item errado: mensagem "FALHA" e código de saída 1.
 import 'dotenv/config';
 import pg from 'pg';
+import { FUNCOES_AUTH, SQL_HASH } from './funcoes-auth.mjs';
 
 const url = process.env.DATABASE_URL ?? 'postgresql://lida_app:lida_app_dev_local@localhost:5434/lida_dev';
 const PAPEIS = { lida_dono: true, lida_app: true, lida_auth: false }; // nome -> deve ter login
@@ -81,6 +82,16 @@ try {
       falhas.push(`Configuração fixada para papel ${a.papel} no banco ${a.banco}: ${a.nomes.join(', ')}. Como administrador, desfaça com ALTER ROLE ... [IN DATABASE ...] RESET ou ALTER DATABASE ... RESET.`);
     }
 
+    // O1: ninguém é membro dos três papéis (quem for assume os poderes deles).
+    const membros = await c.query(
+      `select p.rolname as papel, m.rolname as membro from pg_auth_members am
+         join pg_roles p on p.oid = am.roleid join pg_roles m on m.oid = am.member
+        where p.rolname = any($1) order by 1, 2`,
+      [Object.keys(PAPEIS)],
+    );
+    console.log(`Membros dos três papéis: ${membros.rowCount === 0 ? 'nenhum' : membros.rowCount}`);
+    for (const m of membros.rows) falhas.push(`${m.membro} não pode ser membro de ${m.papel}.`);
+
     const donos = await c.query(
       'select datname, pg_get_userbyid(datdba) as dono from pg_database where datname = any($1)',
       [BANCOS],
@@ -123,6 +134,19 @@ try {
         conferir(f.dono === 'lida_auth', `${b}: ${f.nome} é SECURITY DEFINER e o dono é ${f.dono}, não lida_auth (npm run db:donos-auth).`);
         conferir(f.caminho_fixo, `${b}: ${f.nome} precisa de SET search_path = public, pg_temp.`);
         conferir(!f.publica, `${b}: ${f.nome} não pode ter EXECUTE para PUBLIC.`);
+      }
+
+      // A5 e A2: o que é do lida_auth está na lista, com o corpo revisado.
+      const doAuth = await c.query(
+        `select p.oid::regprocedure::text as nome, ${SQL_HASH} as hash,
+                (select x.md5 from unnest($1::text[], $2::text[]) as x(assinatura, md5)
+                  where to_regprocedure(x.assinatura) = p.oid) as esperado
+           from pg_proc p where p.proowner = 'lida_auth'::regrole order by 1`,
+        [FUNCOES_AUTH.map((f) => f.assinatura), FUNCOES_AUTH.map((f) => f.md5)],
+      );
+      for (const f of doAuth.rows) {
+        conferir(f.esperado !== null, `${b}: ${f.nome} é do lida_auth e não está em funcoes-auth.mjs.`);
+        conferir(f.esperado === null || f.hash === f.esperado, `${b}: o corpo de ${f.nome} não é o revisado.`);
       }
     });
   }

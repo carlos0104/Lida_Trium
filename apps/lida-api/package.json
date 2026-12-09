@@ -5,7 +5,8 @@
   "scripts": {
     "migrar": "tsx prisma/as-owner.ts",
     "typecheck": "tsc --noEmit",
-    "vitest": "vitest run"
+    "vitest": "vitest run",
+    "start": "tsx src/server.ts"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
