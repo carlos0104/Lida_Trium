@@ -47,4 +47,14 @@ Os itens 1, 2, 4 e 5 foram feitos. A Entrega 1 está **parcial**: a API do núcl
 7. **Decisões que continuam suas:** volta após 30 dias (P-R1), janela da marca (P-R4), histórico salarial ao gestor (P-R7), recibo do código (P-R9) e o selo do PDF.
 
 ## Revisão da Entrega 1
-Pedida ao Revisor (Opus, trilha E). **Sem resultado registrado ainda.** Enquanto esta linha estiver assim, considere a Entrega 1 **não revisada** e sem parecer de segurança.
+Revisor (Opus, trilha E), com `seguranca-lgpd` uma vez. Relatório: `docs/controle/qa/2026-12-08-OT-004-revisor.md`.
+
+**Veredito: DEVOLVIDO AO DEV, sem bloqueio de segurança para o uso local com um tenant só.** Isolamento A × B, gestor fora da equipe e colaborador vendo outro estão corretos pela API e pela URL, com teste (novo: A × B pela API, em `apps/lida-api/test/revisor.test.ts`). Suíte: 70 passaram + 3 falhas esperadas (achados), só na 5499.
+
+Achados que pedem você:
+- **R1 (alta antes do 2º tenant):** o risco da identidade reaproveitada é pior do que o checklist diz: o RH de uma organização pode entrar como colaborador em **outra** organização. Não acontece com um tenant só.
+- **R2 (média):** o RH que se cadastra como pessoa grava o próprio salário. A trava compara a conta do portal com a pessoa, e essa ligação hoje só existe por seed.
+- **R3 (média, decidir):** o RH põe como gestor uma pessoa de outra empresa do grupo, fora do escopo dele, e essa pessoa passa a ver a equipe e o salário. Pode isso?
+- R6 (média, defesa em profundidade): as funções do `lida_auth` abertas ao `lida_app` inteiro. R4, R5, R7, R8 (baixas): ver relatório.
+
+Não faça o merge na `main` antes de decidir R2 e R3.
