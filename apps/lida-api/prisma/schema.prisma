@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
+// model prisma_migrations {
+// @@map("_prisma_migrations")
+// }
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model rh_alocacoes {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id String      @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  vinculo_id     String      @db.Uuid
+  local_id       String      @db.Uuid
+  inicio         DateTime    @db.Date
+  fim            DateTime    @db.Date
+  criado_em      DateTime    @default(now()) @db.Timestamptz(6)
+  rh_locais      rh_locais   @relation(fields: [organizacao_id, local_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+  rh_vinculos    rh_vinculos @relation(fields: [organizacao_id, vinculo_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organizacao_id, id])
+  @@index([organizacao_id, local_id])
+  @@index([organizacao_id, vinculo_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model rh_cargos {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id   String           @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  nome             String
+  cbo              String?
+  descricao        String?
+  requisitos       Json             @default("{}")
+  criado_em        DateTime         @default(now()) @db.Timestamptz(6)
+  sis_organizacoes sis_organizacoes @relation(fields: [organizacao_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  rh_vinculos      rh_vinculos[]
+
+  @@unique([organizacao_id, id])
+  @@unique([organizacao_id, nome])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model rh_empresas {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id      String                @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  cnpj                String
+  razao_social        String
+  nome_fantasia       String?
+  endereco            String?
+  situacao            String                @default("ativa")
+  contabilidade_id    String?               @db.Uuid
+  data_inativacao     DateTime?             @db.Date
+  signatario_contrato String?
+  criado_em           DateTime              @default(now()) @db.Timestamptz(6)
+  sis_organizacoes    sis_organizacoes      @relation(fields: [organizacao_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  rh_locais           rh_locais[]
+  rh_vinculos         rh_vinculos[]
+  sis_membro_empresas sis_membro_empresas[]
+
+  @@unique([organizacao_id, cnpj])
+  @@unique([organizacao_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model rh_eventos {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id String      @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  tipo           String
+  vinculo_id     String      @db.Uuid
+  criado_em      DateTime    @default(now()) @db.Timestamptz(6)
+  rh_vinculos    rh_vinculos @relation(fields: [organizacao_id, vinculo_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([organizacao_id, vinculo_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model rh_historico {
+  id                    String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id        String         @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  vinculo_id            String         @db.Uuid
+  campo                 String
+  vigencia              DateTime       @db.Date
+  valor_anterior        String?
+  valor_novo            String?
+  autor_id              String?        @db.Uuid
+  solicitacao_origem_id String?        @db.Uuid
+  corrige_id            String?        @db.Uuid
+  criado_em             DateTime       @default(now()) @db.Timestamptz(6)
+  rh_historico          rh_historico?  @relation("rh_historicoTorh_historico", fields: [organizacao_id, corrige_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+  other_rh_historico    rh_historico[] @relation("rh_historicoTorh_historico")
+  rh_vinculos           rh_vinculos    @relation(fields: [organizacao_id, vinculo_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organizacao_id, id])
+  @@index([organizacao_id, vinculo_id, vigencia])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model rh_locais {
+  id                    String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id        String         @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  empresa_id            String         @db.Uuid
+  tipo                  String
+  nome                  String
+  cliente               String?
+  cidade                String?
+  uf                    String?
+  inicio                DateTime?      @db.Date
+  previsao_fim          DateTime?      @db.Date
+  situacao              String         @default("ativa")
+  responsavel_pessoa_id String?        @db.Uuid
+  criado_em             DateTime       @default(now()) @db.Timestamptz(6)
+  rh_alocacoes          rh_alocacoes[]
+  rh_empresas           rh_empresas    @relation(fields: [organizacao_id, empresa_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+  rh_pessoas            rh_pessoas?    @relation(fields: [organizacao_id, responsavel_pessoa_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+  rh_vinculos           rh_vinculos[]
+
+  @@unique([organizacao_id, id])
+  @@index([organizacao_id, empresa_id])
+  @@index([organizacao_id, responsavel_pessoa_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model rh_pessoas {
+  id                                                                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id                                                      String           @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  identificador_global                                                String           @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id                                                          String?          @db.Uuid
+  nome                                                                String
+  cpf                                                                 String
+  nascimento                                                          DateTime?        @db.Date
+  email_contato                                                       String?
+  telefone                                                            String?
+  endereco                                                            String?
+  criado_em                                                           DateTime         @default(now()) @db.Timestamptz(6)
+  rh_locais                                                           rh_locais[]
+  sis_organizacoes                                                    sis_organizacoes @relation(fields: [organizacao_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sis_membros                                                         sis_membros?     @relation(fields: [organizacao_id, usuario_id], references: [organizacao_id, usuario_id], onDelete: NoAction, onUpdate: NoAction)
+  rh_vinculos_rh_vinculos_organizacao_id_gestor_pessoa_idTorh_pessoas rh_vinculos[]    @relation("rh_vinculos_organizacao_id_gestor_pessoa_idTorh_pessoas")
+  rh_vinculos_rh_vinculos_organizacao_id_pessoa_idTorh_pessoas        rh_vinculos[]    @relation("rh_vinculos_organizacao_id_pessoa_idTorh_pessoas")
+
+  @@unique([organizacao_id, cpf])
+  @@unique([organizacao_id, id])
+  @@unique([organizacao_id, usuario_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model rh_vinculos {
+  id                                                                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id                                                     String         @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  pessoa_id                                                          String         @db.Uuid
+  empresa_id                                                         String         @db.Uuid
+  tipo                                                               String
+  cargo_id                                                           String?        @db.Uuid
+  local_id                                                           String?        @db.Uuid
+  gestor_pessoa_id                                                   String?        @db.Uuid
+  inicio                                                             DateTime       @db.Date
+  fim                                                                DateTime?      @db.Date
+  situacao                                                           String         @default("pre_admissao")
+  adiantamento                                                       Boolean?
+  cnpj_prestador                                                     String?
+  contrato                                                           String?
+  criado_em                                                          DateTime       @default(now()) @db.Timestamptz(6)
+  rh_alocacoes                                                       rh_alocacoes[]
+  rh_eventos                                                         rh_eventos[]
+  rh_historico                                                       rh_historico[]
+  rh_cargos                                                          rh_cargos?     @relation(fields: [organizacao_id, cargo_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+  rh_empresas                                                        rh_empresas    @relation(fields: [organizacao_id, empresa_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+  rh_pessoas_rh_vinculos_organizacao_id_gestor_pessoa_idTorh_pessoas rh_pessoas?    @relation("rh_vinculos_organizacao_id_gestor_pessoa_idTorh_pessoas", fields: [organizacao_id, gestor_pessoa_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+  rh_locais                                                          rh_locais?     @relation(fields: [organizacao_id, local_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+  rh_pessoas_rh_vinculos_organizacao_id_pessoa_idTorh_pessoas        rh_pessoas     @relation("rh_vinculos_organizacao_id_pessoa_idTorh_pessoas", fields: [organizacao_id, pessoa_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organizacao_id, id])
+  @@index([organizacao_id, cargo_id])
+  @@index([organizacao_id, empresa_id])
+  @@index([organizacao_id, gestor_pessoa_id])
+  @@index([organizacao_id, local_id])
+  @@index([organizacao_id, pessoa_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sis_auditoria {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id String?  @db.Uuid
+  ator_id        String?  @db.Uuid
+  acao           String
+  tabela         String?
+  registro_id    String?  @db.Uuid
+  pessoa_id      String?  @db.Uuid
+  campos         String[] @default([])
+  ip             String?
+  dispositivo    String?
+  criado_em      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([organizacao_id, pessoa_id, criado_em])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sis_membro_empresas {
+  organizacao_id String      @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  membro_id      String      @db.Uuid
+  empresa_id     String      @db.Uuid
+  rh_empresas    rh_empresas @relation(fields: [organizacao_id, empresa_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sis_membros    sis_membros @relation(fields: [organizacao_id, membro_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([organizacao_id, membro_id, empresa_id])
+  @@index([organizacao_id, empresa_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sis_membros {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id      String                @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  usuario_id          String                @db.Uuid
+  papel               String
+  ativo               Boolean               @default(true)
+  criado_em           DateTime              @default(now()) @db.Timestamptz(6)
+  rh_pessoas          rh_pessoas?
+  sis_membro_empresas sis_membro_empresas[]
+  sis_organizacoes    sis_organizacoes      @relation(fields: [organizacao_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sis_usuarios        sis_usuarios          @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organizacao_id, id])
+  @@unique([organizacao_id, usuario_id])
+  @@index([usuario_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sis_organizacoes {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome        String
+  criado_em   DateTime      @default(now()) @db.Timestamptz(6)
+  rh_cargos   rh_cargos[]
+  rh_empresas rh_empresas[]
+  rh_pessoas  rh_pessoas[]
+  sis_membros sis_membros[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sis_usuarios {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome        String
+  email       String?       @unique
+  criado_em   DateTime      @default(now()) @db.Timestamptz(6)
+  sis_membros sis_membros[]
+}

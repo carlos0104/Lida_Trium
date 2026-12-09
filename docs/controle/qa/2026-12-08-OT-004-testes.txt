@@ -1,0 +1,22 @@
+OT-004 · saída de 'npm test' (cluster temporário, porta 5499, dados fictícios)
+
+===== Fatia 1 =====
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+Papel lida_dono · superusuário: false · ignora RLS: false · login: true · cria papel: false · cria banco: false · replicação: false
+Papel lida_app · superusuário: false · ignora RLS: false · login: true · cria papel: false · cria banco: false · replicação: false
+Papel lida_auth · superusuário: false · ignora RLS: false · login: false · cria papel: false · cria banco: false · replicação: false
+Filiações dos três papéis: nenhuma
+Configurações por papel ou banco (pg_db_role_setting): nenhuma
+Banco lida_dev · dono: lida_dono
+Banco lida_test · dono: lida_dono
+listen_addresses = localhost
+Schema public de lida_dev · dono: lida_dono
+Funções SECURITY DEFINER em lida_dev: 0
+Schema public de lida_test · dono: lida_dono
+Funções SECURITY DEFINER em lida_test: 0
+OK · papéis, donos, configurações, funções e rede conferidos.
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
