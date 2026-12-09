@@ -6,6 +6,7 @@
   "scripts": {
     "db": "node scripts/db.mjs",
     "db:check": "node scripts/db-check.mjs",
+    "db:donos-auth": "node scripts/db-donos-auth.mjs",
     "db:prova-rls": "node scripts/db-prova-rls.mjs"
   },
   "devDependencies": {

@@ -64,6 +64,23 @@ try {
       falhas.push(`${f.membro} não pode ser membro de ${f.papel}. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).`);
     }
 
+    // Configuração fixada por papel ou banco vale para toda sessão nova: um app.organizacao_id plantado
+    // faria o lida_app nascer com o escopo de um tenant. O projeto não usa nenhuma, então não há exceção.
+    const ajustes = await c.query(
+      `select coalesce(r.rolname, '(todos os papéis)') as papel, coalesce(d.datname, '(todos os bancos)') as banco,
+              array(select split_part(x, '=', 1) from unnest(s.setconfig) as x) as nomes
+         from pg_db_role_setting s
+         left join pg_roles r on r.oid = s.setrole
+         left join pg_database d on d.oid = s.setdatabase
+        where (s.setrole = 0 and s.setdatabase = 0) or r.rolname = any($1) or d.datname = any($2)
+        order by 1, 2`,
+      [Object.keys(PAPEIS), BANCOS],
+    );
+    console.log(`Configurações por papel ou banco (pg_db_role_setting): ${ajustes.rowCount === 0 ? 'nenhuma' : ajustes.rowCount}`);
+    for (const a of ajustes.rows) {
+      falhas.push(`Configuração fixada para papel ${a.papel} no banco ${a.banco}: ${a.nomes.join(', ')}. Como administrador, desfaça com ALTER ROLE ... [IN DATABASE ...] RESET ou ALTER DATABASE ... RESET.`);
+    }
+
     const donos = await c.query(
       'select datname, pg_get_userbyid(datdba) as dono from pg_database where datname = any($1)',
       [BANCOS],
@@ -86,6 +103,27 @@ try {
       const dono = r.rows[0]?.dono;
       console.log(`Schema public de ${b} · dono: ${dono}`);
       conferir(dono === DONO, `Dono do schema public em ${b} deve ser ${DONO}, mas é ${dono}.`);
+
+      // Sessão nova não pode nascer com escopo, venha de onde vier (papel, banco, postgresql.conf, URL).
+      const e = await c.query("select current_setting('app.organizacao_id', true) as org, current_setting('app.usuario_id', true) as usuario");
+      conferir(!e.rows[0].org && !e.rows[0].usuario, `Sessão nova em ${b} já nasce com app.organizacao_id ou app.usuario_id preenchido.`);
+
+      // Toda SECURITY DEFINER do public: do lida_auth, search_path fixo (ADR-002) e sem EXECUTE para PUBLIC.
+      const funcoes = await c.query(
+        `select p.oid::regprocedure::text as nome, pg_get_userbyid(p.proowner) as dono,
+                coalesce('search_path=public, pg_temp' = any(p.proconfig), false) as caminho_fixo,
+                exists(select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                        where a.grantee = 0 and a.privilege_type = 'EXECUTE') as publica
+           from pg_proc p
+          where p.pronamespace = 'public'::regnamespace and p.prosecdef
+          order by 1`,
+      );
+      console.log(`Funções SECURITY DEFINER em ${b}: ${funcoes.rowCount}`);
+      for (const f of funcoes.rows) {
+        conferir(f.dono === 'lida_auth', `${b}: ${f.nome} é SECURITY DEFINER e o dono é ${f.dono}, não lida_auth (npm run db:donos-auth).`);
+        conferir(f.caminho_fixo, `${b}: ${f.nome} precisa de SET search_path = public, pg_temp.`);
+        conferir(!f.publica, `${b}: ${f.nome} não pode ter EXECUTE para PUBLIC.`);
+      }
     });
   }
 } catch (e) {
@@ -96,5 +134,5 @@ if (falhas.length) {
   for (const f of falhas) console.error(`FALHA · ${f}`);
   process.exitCode = 1;
 } else {
-  console.log('OK · papéis, donos e rede conferidos.');
+  console.log('OK · papéis, donos, configurações, funções e rede conferidos.');
 }
