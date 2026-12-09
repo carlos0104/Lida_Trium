@@ -26,6 +26,9 @@
 | Ouvidoria | Decidido (DEC-029) e prototipado |
 | NR-01 psicossocial | Decidido (DEC-030) e prototipado |
 
+## Noite de 08/12
+- Branch `noite-2026-12-08`: OT-002 mergeada, Entrega 1 parcial e devolvida pelo Revisor (R1 a R8). Relatório: `docs/controle/relatorio-noite-2026-12-08.md`.
+
 ## Pendências de 08/12
 - **Carlos:** aprovar a classificação de N1 a N19; decidir as ressalvas A1, A2, A3, A7 e A8 e os três pontos do parecer; depois, aprovar o PRD Parte 2.
 - **Trilha E (OT-003):** revisão do ADR-002 proposta (versão 2). Faltam as decisões do Carlos (P-R1 a P-R9), revisão final do DBA e da segurança e o checklist estrutural.
