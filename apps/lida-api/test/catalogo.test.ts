@@ -5,7 +5,7 @@ import { app, poolApp, poolDono } from './ajuda.ts';
 const q = async (sql: string) => (await poolDono.query(sql)).rows;
 afterAll(async () => { await poolApp.end(); await poolDono.end(); });
 
-const IMUTAVEIS = ['sis_auditoria', 'rh_historico', 'rh_eventos'];
+const IMUTAVEIS = ['sis_auditoria', 'rh_historico', 'rh_eventos', 'rh_salarios'];
 
 describe('catálogo', () => {
   it('toda tabela sis_/rh_ tem RLS ligada e forçada', async () => {

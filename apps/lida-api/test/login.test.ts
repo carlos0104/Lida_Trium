@@ -77,7 +77,7 @@ describe('portal', () => {
     const { body } = await c.post('/api/auth/mfa/iniciar', { token }).expect(200);
     const ativado = await c.post('/api/auth/mfa/ativar', { token, codigo: totpDe(body.segredo) }).expect(200);
     expect(ativado.body.codigosRecuperacao).toHaveLength(10);
-    await c.get('/api/auth/eu').expect(200, { papel: 'rh', tipo: 'portal' });
+    await c.get('/api/auth/eu').expect(200, { papel: 'rh', tipo: 'portal', pessoaId: null });
     // R5: o segredo sai da fila no envio.
     await expect(a.app({}, 'select * from sis_fila_email')).rejects.toThrow(/permission denied/);
 
@@ -161,7 +161,7 @@ describe('colaborador', () => {
     const codigo = await pedirCodigo(col);
     const c = api.cliente();
     await c.post('/api/auth/codigo/entrar', { cpf: col.cpf, codigo }).expect(200);
-    await c.get('/api/auth/eu').expect(200, { papel: 'colaborador', tipo: 'colaborador' });
+    expect((await c.get('/api/auth/eu').expect(200)).body).toMatchObject({ papel: 'colaborador', tipo: 'colaborador' });
     await entrar(col.cpf, codigo).expect(401);
     const s = await a.dono({ usuario: col.usuario }, 'select expira_absoluto_em - criada_em as d from sis_sessoes');
     expect(s.rows[0].d).toMatchObject({ days: 30 });

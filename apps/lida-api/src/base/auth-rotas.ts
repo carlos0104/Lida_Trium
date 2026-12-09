@@ -191,5 +191,5 @@ rotasAuth.post('/sair', autenticar, async (req, res) => {
 });
 
 rotasAuth.get('/eu', ...exigir('admin', 'rh', 'gestor', 'colaborador'), (req, res) => {
-  res.json({ papel: req.ator!.papel, tipo: req.ator!.tipo });
+  res.json({ papel: req.ator!.papel, tipo: req.ator!.tipo, pessoaId: req.ator!.pessoaId });
 });

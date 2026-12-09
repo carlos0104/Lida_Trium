@@ -171,6 +171,7 @@ model rh_vinculos {
   rh_alocacoes                                                       rh_alocacoes[]
   rh_eventos                                                         rh_eventos[]
   rh_historico                                                       rh_historico[]
+  rh_salarios                                                        rh_salarios[]
   rh_cargos                                                          rh_cargos?     @relation(fields: [organizacao_id, cargo_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
   rh_empresas                                                        rh_empresas    @relation(fields: [organizacao_id, empresa_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
   rh_pessoas_rh_vinculos_organizacao_id_gestor_pessoa_idTorh_pessoas rh_pessoas?    @relation("rh_vinculos_organizacao_id_gestor_pessoa_idTorh_pessoas", fields: [organizacao_id, gestor_pessoa_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
@@ -258,16 +259,6 @@ model sis_usuarios {
   sis_sessoes                 sis_sessoes[]
 }
 
-/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
-// model prisma_migrations {
-// @@map("_prisma_migrations")
-// }
-
-/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
-/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
-// model sis_codigos_acesso {
-// }
-
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model sis_codigos_recuperacao_2fa {
   id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -278,11 +269,6 @@ model sis_codigos_recuperacao_2fa {
 
   @@index([usuario_id])
 }
-
-/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
-/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
-// model sis_confirmacoes_2fa {
-// }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model sis_credenciais {
@@ -296,12 +282,6 @@ model sis_credenciais {
   destino_codigo       String?
   sis_usuarios         sis_usuarios @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
-/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
-// model sis_fila_email {
-// }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model sis_limites_requisicao {
@@ -329,3 +309,44 @@ model sis_sessoes {
 
   @@index([usuario_id])
 }
+
+/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
+// model prisma_migrations {
+// @@map("_prisma_migrations")
+// }
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model rh_salarios {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizacao_id    String        @default(dbgenerated("sis_organizacao_atual()")) @db.Uuid
+  vinculo_id        String        @db.Uuid
+  vigencia_inicio   DateTime      @db.Date
+  valor_cifrado     String
+  origem            String?
+  corrige_id        String?       @db.Uuid
+  criado_por        String?       @db.Uuid
+  criado_em         DateTime      @default(now()) @db.Timestamptz(6)
+  rh_salarios       rh_salarios?  @relation("rh_salariosTorh_salarios", fields: [organizacao_id, corrige_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+  other_rh_salarios rh_salarios[] @relation("rh_salariosTorh_salarios")
+  rh_vinculos       rh_vinculos   @relation(fields: [organizacao_id, vinculo_id], references: [organizacao_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organizacao_id, id])
+  @@index([organizacao_id, vinculo_id, vigencia_inicio])
+}
+
+/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+// model sis_codigos_acesso {
+// }
+
+/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+// model sis_confirmacoes_2fa {
+// }
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// We could not retrieve columns for the underlying table. Either it has none or you are missing rights to see them. Please check your privileges.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+// model sis_fila_email {
+// }
