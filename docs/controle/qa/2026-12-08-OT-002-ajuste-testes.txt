@@ -52,6 +52,14 @@ PASSOU · grant lida to lida_app · db:check exit 1
 PASSOU · grant lida_auth to lida_dono · db:check exit 1
          FALHA · lida_dono não pode ser membro de lida_auth. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
 
+# ressalvas da segurança
+PASSOU · DEFINER escondida em outro schema · db:check exit 1
+         FALHA · lida_test: fx_s.f() é SECURITY DEFINER e o dono é lida_dono, não lida_auth (npm run db:donos-auth).
+         FALHA · lida_test: fx_s.f() precisa de SET search_path = public, pg_temp.
+         FALHA · lida_test: fx_s.f() não pode ter EXECUTE para PUBLIC.
+PASSOU · procedure na lista: recusa com mensagem · public.fx_p(): só função; procedure não entra na lista.
+PASSOU · controle restaurado · db:check exit 0
+
 # S2 pg_db_role_setting
 PASSOU · alter role lida_app in database lida_dev set app.organizacao_id = '00000000-0000-0000-0000-000000000000' · db:check exit 1
          FALHA · Configuração fixada para papel lida_app no banco lida_dev: app.organizacao_id. Como administrador, desfaça com ALTER ROLE ... [IN DATABASE ...] RESET ou ALTER DATABASE ... RESET.

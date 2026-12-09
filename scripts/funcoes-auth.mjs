@@ -16,12 +16,13 @@ export async function passarDonoParaAuth(c, lista = FUNCOES_AUTH) {
     for (const assinatura of lista) {
       if (!assinatura.startsWith('public.')) throw new Error(`${assinatura}: só funções do schema public.`);
       const { rows } = await c.query(
-        `select p.oid::regprocedure::text as nome, p.prosecdef, pg_get_userbyid(p.proowner) as dono
+        `select p.oid::regprocedure::text as nome, p.prosecdef, p.prokind, pg_get_userbyid(p.proowner) as dono
            from pg_proc p where p.oid = to_regprocedure($1)`,
         [assinatura],
       );
       const f = rows[0];
       if (!f) { resultado.push(`${assinatura}: ainda não existe`); continue; }
+      if (f.prokind !== 'f') throw new Error(`${assinatura}: só função; procedure não entra na lista.`);
       if (!f.prosecdef) throw new Error(`${assinatura}: não é SECURITY DEFINER.`);
       if (f.dono === 'lida_auth') { resultado.push(`${assinatura}: já é do lida_auth`); continue; }
       if (f.dono !== 'lida_dono') throw new Error(`${assinatura}: dono inesperado (${f.dono}).`);

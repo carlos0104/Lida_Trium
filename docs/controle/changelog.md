@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-08
+- OT-002 (ajuste): provado que o `lida_dono` não transfere função ao `lida_auth` sem filiação; passo do administrador `npm run db:donos-auth` (lista fixa, ainda vazia) e `db:check` conferindo funções `SECURITY DEFINER` e `pg_db_role_setting` (S2, a confirmar pelo Carlos). S4 fica para a Entrega 1; S5 pendente. Sem merge.
 - Noite 08/12: ADR-002 rev. 1 v2 aprovada provisoriamente na branch `noite-2026-12-08` (DEC-057); D3 completado; checklist em `docs/controle/checklists/E-OT-003.md`.
 - OT-003: revisão 1 do ADR-002 na versão 2 (`docs/arquitetura/adr/ADR-002-rev1-pin-salario-escopo.md`), com os pareceres do DBA e da seguranca-lgpd sobre a versão 1 incorporados. A versão 2 não foi revisada e não tem checklist estrutural. Aguarda P-R1 a P-R9.
 - Fundador aprovou as recomendações: DEC-048 a DEC-056 (N1 a N19, PIN, aparelho, papel e QR Code, E3a/E3b, selo, PDF de exemplo). PRDs e backlog atualizados. Revisão do ADR-002 aberta (trilha E).

@@ -108,14 +108,14 @@ try {
       const e = await c.query("select current_setting('app.organizacao_id', true) as org, current_setting('app.usuario_id', true) as usuario");
       conferir(!e.rows[0].org && !e.rows[0].usuario, `Sessão nova em ${b} já nasce com app.organizacao_id ou app.usuario_id preenchido.`);
 
-      // Toda SECURITY DEFINER do public: do lida_auth, search_path fixo (ADR-002) e sem EXECUTE para PUBLIC.
+      // Toda SECURITY DEFINER fora dos schemas do sistema (o lida_dono pode criar schema): do lida_auth, search_path fixo (ADR-002) e sem EXECUTE para PUBLIC.
       const funcoes = await c.query(
         `select p.oid::regprocedure::text as nome, pg_get_userbyid(p.proowner) as dono,
                 coalesce('search_path=public, pg_temp' = any(p.proconfig), false) as caminho_fixo,
                 exists(select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
                         where a.grantee = 0 and a.privilege_type = 'EXECUTE') as publica
            from pg_proc p
-          where p.pronamespace = 'public'::regnamespace and p.prosecdef
+          where p.pronamespace not in ('pg_catalog'::regnamespace, 'information_schema'::regnamespace) and p.prosecdef
           order by 1`,
       );
       console.log(`Funções SECURITY DEFINER em ${b}: ${funcoes.rowCount}`);
