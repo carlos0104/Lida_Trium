@@ -1,6 +1,6 @@
 # ADR-002 rev. 1 — PIN de assinatura, aparelho de terceiro, salário ao gestor e escopo por equipe
 
-- Data: 08/12/2026 · OT-003 (trilha E) · Status: **Proposto — aguardando o Carlos** · Revisa o ADR-002 (aceito, DEC-034), que **não** é editado até a aprovação.
+- Data: 08/12/2026 · OT-003 (trilha E) · Status: **Aprovada provisoriamente pelo Carlos em 08/12/2026, só para a branch `noite-2026-12-08` (DEC-057); confirmação pendente** (seção 11) · Revisa o ADR-002 (aceito, DEC-034), que **não** é editado até a aprovação.
 - **Versão 2.** Incorpora os pareceres do DBA (`docs/controle/qa/2026-12-08-OT-003-dba.md`, D1 a D12) e da seguranca-lgpd (`docs/controle/qa/2026-12-08-OT-003-seguranca-lgpd.md`, S1 a S10), ambos sobre a versão 1. **Esta versão 2 ainda não foi revisada por eles.** Falta também o checklist estrutural do Carlos.
 - Entrada: DEC-036 a DEC-053; REQ-NUC-004 a 007; REQ-DOC-004, 007, 008, 010; parecer `docs/controle/qa/2026-12-08-PRD-P2-seguranca-lgpd.md` (A1 a A6, A10). O selo do PDF (DEC-055) e o hash encadeado (A6) têm decisão própria e aqui só são citados. O PDF de exemplo (DEC-056) vem depois desta revisão.
 - Convenção: **[PROPOSTA]** marca número ou mecanismo que não está em decisão; só vale se o Carlos aprovar. O corpo segue as DEC atuais (a DEC-052 vale até o fundador mudar).
@@ -22,7 +22,7 @@
 - Contadores separados, cada um com nível e `bloqueado_ate` próprios:
   - **entrada em aparelho de terceiro** (CPF + PIN): 5 erros bloqueiam só a entrada por terceiro daquele CPF, de forma temporária e progressiva (ex.: 15 min, 1 h, 24 h);
   - **assinatura no aparelho próprio**: 5 erros bloqueiam a assinatura temporariamente. Os erros de terceiro **nunca** contam aqui (DEC-051).
-- **Sem corrida (D3):** a tentativa é reservada antes, num `UPDATE ... WHERE bloqueado_ate IS NULL OR bloqueado_ate < now() RETURNING`, com commit **antes** do argon2. O acerto zera o contador depois.
+- **Sem corrida (D3):** a tentativa é reservada antes, num único `UPDATE ... SET erros = erros + 1 WHERE (bloqueado_ate IS NULL OR bloqueado_ate < now()) AND erros < 5 RETURNING hash`, com commit **antes** do argon2. O acerto zera só o contador daquele caminho; ao fim do bloqueio o contador volta a zero e o nível sobe.
 - **Ordem (S6):** o limite por IP, por identificador de aparelho e por CPF (HMAC `rl:`, `failClosed`) vem **antes** do argon2. CPF inexistente, sem PIN, desligado ou bloqueado passa por um argon2 fictício: resposta, tempo e idas ao banco iguais (R3).
 - Todo bloqueio gera evento e aviso ao titular (só aviso e link, REQ-SOL-007).
 
@@ -163,6 +163,7 @@ Sem isso, um gestor que se pusesse como gestor de alguém, ou que trocasse um `u
   - o responsável pela obra que não é gestor do vínculo recebe 404;
   - o gestor segue vendo a pessoa que muda de obra;
   - o acesso some na troca de gestor e no desligamento, inclusive na virada do dia no fuso do P14.
+- **7a (URL):** gestor abrindo pela URL e pela API a pessoa, o vínculo e o salário de fora da equipe recebe 404 com corpo igual ao de id inexistente.
 - **9:** ver salário grava a auditoria antes da resposta, sem o valor; se o insert falhar, o salário não é entregue.
 - **10:**
   - código do RH: uso único, HMAC, autor, organização e meio gravados;
@@ -242,3 +243,18 @@ Sem isso, um gestor que se pusesse como gestor de alguém, ou que trocasse um `u
   - **Recomendação:** (a) como regra, com aviso ao aparelho anterior e ao e-mail e com a marca do S1, mais o risco aceito por escrito para quem não tem e-mail nem aparelho anterior.
   - Obra fora do estado sem RH presente não tem meio de entrega permitido hoje (lista fechada, R11): ponto do P4, a levar ao fundador.
 - Continuam abertos e afetados: P8 (admin na trava), P14 (data e fuso de corte), P15 (cifragem; `rh_salarios` nasce com ela, S10) e P16 (limite residual).
+
+## 11. Aprovação provisória (branch noite-2026-12-08)
+Escolhas para poder construir. **Nada aqui é decisão do fundador**; o Carlos confirma ou troca antes de qualquer merge na main.
+
+| Ponto | Usado na branch | Critério |
+|---|---|---|
+| P-R1 | (a) código novo quando a sessão vence | DEC-052 vigente |
+| P-R2 a P-R6, P-R8, P-R9 | recomendação do arquiteto | só afetam a E3a; nada disso é construído na E1 |
+| P-R7 | gestor vê o histórico salarial do vínculo atual | REQ-NUC-005 aprovado |
+| P8 | admin sem papel de RH não lê dado sensível | recomendação dos pareceres (R16), mais restritiva |
+| P10 | argon2id ou bcrypt 12, o Dev mede e registra | R10 |
+| P14 | acesso negado a partir do dia seguinte ao desligamento, fuso America/Sao_Paulo | recomendação da segurança |
+| P15 | cifra na aplicação (AES-256-GCM), chave própria em variável de ambiente, versão da chave gravada | **mecanismo provisório**: o ADR de cifragem continua devido antes de dado real |
+| Seção 6 | passo do administrador do cluster para o dono das funções, sem filiação de papéis | recomendação do arquiteto, sujeita à prova no banco |
+

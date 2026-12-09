@@ -51,6 +51,7 @@ Cópia do projeto "Aplicação RH" (Claude) em 28/11/2026. **Só o Maestro regis
 | DEC-054 | 08/12/2026 | **Entrega 3 dividida** (DEC-028). **3a:** assinatura, envio em lote e cobrança. **3b:** pacote para clientes (N8), separação do PDF de holerites (N9) e pedido recorrente de comprovante de endereço (N15) | Aprovada (fundador) |
 | DEC-055 | 08/12/2026 | **Selo da plataforma no PDF assinado, antes de dado real.** Tipo de certificado, custo e titular (Trium ou Peniel) a decidir (`selo-pdf-opcoes.md`) | Aprovada (fundador) |
 | DEC-056 | 08/12/2026 | **PDF de exemplo da assinatura** volta à lista, depois da revisão do ADR-002 | Aprovada (fundador) |
+| DEC-057 | 08/12/2026 | **ADR-002 rev. 1 (v2) aprovada provisoriamente**, só para construir na branch `noite-2026-12-08`; o fundador confirma antes do merge na `main`. Os pontos em aberto seguem a seção 11 da revisão e não são decisão | Provisória (fundador) · só na branch |
 | D-210 | 26/11/2026 | Incluir a Caju como concorrente parcial na matriz da Fase 1 | Pendente |
 
 ## Notas
