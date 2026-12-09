@@ -51,3 +51,101 @@ Funções SECURITY DEFINER em lida_test: 8
 OK · papéis, donos, configurações, funções e rede conferidos.
  Test Files  5 passed (5)
       Tests  58 passed (58)
+
+===== Fatia 4 (suíte completa) =====
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+Papel lida_dono · superusuário: false · ignora RLS: false · login: true · cria papel: false · cria banco: false · replicação: false
+Papel lida_app · superusuário: false · ignora RLS: false · login: true · cria papel: false · cria banco: false · replicação: false
+Papel lida_auth · superusuário: false · ignora RLS: false · login: false · cria papel: false · cria banco: false · replicação: false
+Filiações dos três papéis: nenhuma
+Configurações por papel ou banco (pg_db_role_setting): nenhuma
+Membros dos três papéis: nenhum
+Banco lida_dev · dono: lida_dono
+Banco lida_test · dono: lida_dono
+listen_addresses = localhost
+Schema public de lida_dev · dono: lida_dono
+Funções SECURITY DEFINER em lida_dev: 8
+Schema public de lida_test · dono: lida_dono
+Funções SECURITY DEFINER em lida_test: 8
+OK · papéis, donos, configurações, funções e rede conferidos.
+ Test Files  6 passed (6)
+      Tests  68 passed (68)
+
+===== Testes por arquivo =====
+- toda tabela sis_/rh_ tem RLS ligada e forçada
+- toda tabela com organizacao_id tem política de isolamento
+- nenhuma política "true" fora das do lida_auth e do limite de requisições
+- imutáveis têm gatilho contra UPDATE/DELETE e contra TRUNCATE
+- toda FK entre tabelas de organização inclui organizacao_id
+- lida_app não é dono de nada, não toca nas migrações, não trunca nem desliga RLS
+- vê a equipe, inclusive salário, sem dados pessoais
+- fora da equipe é 404 pela API e pela URL
+- responsável pela obra que não é gestor do vínculo não vê ninguém
+- não grava salário nem altera vínculo, nem da própria equipe
+- segue vendo quem muda de obra e perde o acesso na troca de gestor
+- gestor desligado perde o portal
+- vê só a si mesmo, com o próprio salário
+- outra pessoa é 404; lista, quadro e cadastros são 403
+- titular não grava o próprio salário nem altera o próprio vínculo
+- RH de outra empresa recebe 404 e não lista nada dela
+- CPF de pessoa fora do escopo não é reaproveitado nem revelado
+- administrador sem papel de RH não lê pessoa nem salário
+- cada um lê só o seu alcance; admin e responsável pela obra leem zero
+- titular, gestor, admin e RH de fora não inserem; ninguém altera nem apaga
+- o valor está cifrado e não aparece no histórico nem na auditoria
+- NUC-001: CNPJ inválido ou repetido é recusado e empresa com vínculo não inativa
+- NUC-002: encerrar obra avisa e a encerrada não recebe alocação
+- NUC-004 e 005: recontratação reaproveita a pessoa; histórico e eventos a cada mudança
+- N6: adiantamento não muda depois de registrado
+- escrita sem o cabeçalho é 403
+- conta inexistente e senha errada respondem igual
+- colaborador não entra pelo portal
+- primeiro acesso: 428 sem 2FA, cadastro só com o link do e-mail
+- o mesmo código TOTP não vale duas vezes
+- sair revoga no servidor: o cookie antigo não volta
+- refresh reutilizado derruba todas as sessões, e a rotação não estende o prazo
+- depois do prazo absoluto nada vale
+- filiação desativada perde o portal na requisição seguinte
+- limite de login
+- pedido de código responde igual com ou sem conta, e só envia a quem tem e-mail
+- entra com o código, uma vez só; sessão de 30 dias e papel de colaborador
+- na 5ª tentativa errada o código morre, inclusive o certo
+- tentativas em paralelo não passam do limite
+- código novo invalida o anterior; código de um não vale para outro; vencido é recusado
+- limite de pedido por CPF
+- P14: entra no dia do desligamento; no dia seguinte, não
+- desligado perde o acesso na requisição seguinte
+- lida_app não lê código, fila nem credencial dos outros, e só RH cria acesso
+- A3: dentro das funções do lida_auth toda tabela tem schema
+- recusa chave ausente, curta ou repetida
+- ida, volta e ida
+- o RH responde quem viu o salário da pessoa, sem o valor
+- colaborador não consulta auditoria; RH de outra empresa recebe 404
+- se o registro de auditoria falhar, o salário não é entregue
+- o titular exporta só o que é dele, e fica registrado
+- no portal exige 2FA recente
+- erro de validação não devolve o que foi enviado
+- base/ não importa modulos/
+- o escopo nunca é gravado na sessão, e só db.ts cria o PrismaClient
+- toda rota tem portão, fora as de entrada
+- o canal falso se recusa a carregar fora de teste
+- sem escopo: 0 linhas, mesmo na conexão que acabou de servir o tenant A
+- A não lê B, com where esquecido ou por id
+- A não escreve em B: insert recusado, update e delete não acham linha
+- FK composta recusa apontar para registro de outro tenant
+- ninguém se promove; colaborador e RH não criam RH nem admin
+- só administrador muda escopo, e nunca o próprio
+- D2: gestor e colaborador não trocam gestor nem usuário; RH fora do escopo também não
+- RH no escopo altera o vínculo de outra pessoa, mas não o próprio
+- UPDATE, DELETE e TRUNCATE falham para o lida_app e para o lida_dono
+- não se forja auditoria de outra organização nem de outro ator
+- colaborador não lê a auditoria da organização
+
+===== npm audit (--audit-level=critical) =====
+4 high severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force

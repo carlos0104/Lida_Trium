@@ -183,7 +183,11 @@ rotasPessoas.patch('/pessoas/:id', ...exigir(...TODOS), async (req, res) => {
 rotasPessoas.get('/vinculos/:id', ...exigir(...TODOS), async (req, res) => {
   const id = idDaRota(req.params.id);
   const a = req.ator!;
-  res.json(await comEscopo(a, async (tx) => verVinculo(a, await vinculoVisivel(tx, a, id))));
+  res.json(await comEscopo(a, async (tx) => {
+    const v = await vinculoVisivel(tx, a, id);
+    await registrar(tx, a, 'ver_vinculo', 'rh_vinculos', id, v.pessoa_id);
+    return verVinculo(a, v);
+  }));
 });
 
 // pré-admissão → ativo ⇄ afastado; ativo → em desligamento → desligado (REQ-NUC-004).
