@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-08
+- Relatório da noite em `docs/controle/relatorio-noite-2026-12-08.md`: OT-002 mergeada na branch, Entrega 1 parcial (68 testes), PDF de exemplo e documentação na main.
 - OT-004 (Entrega 1) na branch `noite-2026-12-08`: `apps/lida-api` com três migrações, login do portal e do colaborador, cadastros do núcleo, salário com segunda trava, auditoria e exportação; `npm test` com 68 de 68 em cluster temporário. Web não feita. Sem revisão do Revisor nem aprovação do Carlos. Pendências na OT e em `checklists/E-OT-004.md`.
 - OT-002: revisão do REVISOR (Opus) **LIBERADO** para a aprovação do Carlos. Critérios 1 a 5 refeitos em cluster temporário na 5499, sem achado bloqueante. Observações O1 e O2 em `docs/controle/qa/2026-12-08-OT-002-revisor.md`. Sem merge.
 - OT-002 (ajuste): provado que o `lida_dono` não transfere função ao `lida_auth` sem filiação; passo do administrador `npm run db:donos-auth` (lista fixa, ainda vazia) e `db:check` conferindo funções `SECURITY DEFINER` e `pg_db_role_setting` (S2, a confirmar pelo Carlos). S4 fica para a Entrega 1; S5 pendente. Sem merge.
