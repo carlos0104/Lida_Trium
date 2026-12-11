@@ -32,6 +32,7 @@
 ## 10/12
 - Decisões sobre a Entrega 1: DEC-058 a DEC-063. **OT-005** (correções + npm audit) enviada ao DEV na branch `noite-2026-12-08`; depois, Revisor. O merge na `main` depende da aprovação do fundador.
 - **Segundo cliente bloqueado** (DEC-061, RISK-039).
+- Depois da revisão da OT-005: ordem ao DEV para a DEC-064 (contato da própria pessoa) e nova passagem pelo Revisor.
 - Continuam do Carlos: confirmar a DEC-057 (ADR-002 rev. 1 provisória) e aprovar os checklists E-OT-002 a 005.
 - **Enviar à Aminadabe:** Q-054 (gestor de mais de uma empresa).
 
