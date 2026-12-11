@@ -1,4 +1,4 @@
-# Estado do projeto — 08/12/2026
+# Estado do projeto — 10/12/2026
 
 **Resumo:** a Lida está desenhada e prototipada, mas **sem código de produção**. Fase 3 (PRD) em andamento.
 
@@ -28,6 +28,12 @@
 
 ## Noite de 08/12
 - Branch `noite-2026-12-08`: OT-002 mergeada, Entrega 1 parcial e devolvida pelo Revisor (R1 a R8). Relatório: `docs/controle/relatorio-noite-2026-12-08.md`.
+
+## 10/12
+- Decisões sobre a Entrega 1: DEC-058 a DEC-063. **OT-005** (correções + npm audit) enviada ao DEV na branch `noite-2026-12-08`; depois, Revisor. O merge na `main` depende da aprovação do fundador.
+- **Segundo cliente bloqueado** (DEC-061, RISK-039).
+- Continuam do Carlos: confirmar a DEC-057 (ADR-002 rev. 1 provisória) e aprovar os checklists E-OT-002 a 005.
+- **Enviar à Aminadabe:** Q-054 (gestor de mais de uma empresa).
 
 ## Pendências de 08/12
 - **Carlos:** aprovar a classificação de N1 a N19; decidir as ressalvas A1, A2, A3, A7 e A8 e os três pontos do parecer; depois, aprovar o PRD Parte 2.

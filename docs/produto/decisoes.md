@@ -52,6 +52,12 @@ Cópia do projeto "Aplicação RH" (Claude) em 28/11/2026. **Só o Maestro regis
 | DEC-055 | 08/12/2026 | **Selo da plataforma no PDF assinado, antes de dado real.** Tipo de certificado, custo e titular (Trium ou Peniel) a decidir (`selo-pdf-opcoes.md`) | Aprovada (fundador) |
 | DEC-056 | 08/12/2026 | **PDF de exemplo da assinatura** volta à lista, depois da revisão do ADR-002 | Aprovada (fundador) |
 | DEC-057 | 08/12/2026 | **ADR-002 rev. 1 (v2) aprovada provisoriamente**, só para construir na branch `noite-2026-12-08`; o fundador confirma antes do merge na `main`. Os pontos em aberto seguem a seção 11 da revisão e não são decisão | Provisória (fundador) · só na branch |
+| DEC-058 | 10/12/2026 | **Conta do portal e salário (achado R2 do Revisor).** Toda conta do portal (administrador, RH, gestor) é obrigatoriamente ligada a uma pessoa. Ninguém grava o próprio salário, inclusive o RH | Aprovada (fundador) |
+| DEC-059 | 10/12/2026 | **Gestor dentro do escopo (R3).** Só pode ser gestor de um vínculo quem é de empresa dentro do escopo do RH que o cadastra. Gestor que cuida de mais de uma empresa do grupo: Q-054 (Aminadabe) | Aprovada (fundador) |
+| DEC-060 | 10/12/2026 | **Contato do colaborador (risco 1 do relatório de 08/12).** O e-mail ou telefone de um colaborador não pode ser igual ao de um usuário do portal. Toda troca de contato vai para a auditoria e avisa o contato antigo | Aprovada (fundador) |
+| DEC-061 | 10/12/2026 | **Segundo cliente bloqueado** até o desenho para o achado R1 do Revisor e a troca do destino do código (regra R7 do ADR-002). RISK-039 | Aprovada (fundador) |
+| DEC-062 | 10/12/2026 | **Desligamento segue o PRD** (REQ-NUC-006): o acesso fica bloqueado a partir da data do desligamento, já nesse dia. Substitui o provisório P14 do ADR-002 (acesso até o fim do dia) | Aprovada (fundador) |
+| DEC-063 | 10/12/2026 | **Achados R4 a R8 do Revisor: segue a recomendação dele** (`docs/controle/qa/2026-12-08-OT-004-revisor.md`). R4: o colaborador não alcança vínculo em pré-admissão. R5: o RH não altera o próprio cadastro de pessoa. R6: fila do código em processo ou papel separado na ida para o servidor. R7 (limite por IP atrás do proxy): antes do deploy. R8: registrado | Aprovada (fundador) |
 | D-210 | 26/11/2026 | Incluir a Caju como concorrente parcial na matriz da Fase 1 | Pendente |
 
 ## Notas

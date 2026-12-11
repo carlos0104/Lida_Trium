@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-10
+- Fundador decidiu sobre o relatório da noite de 08/12: DEC-058 a DEC-063. Registrados RISK-039 a 041 e a pergunta Q-054 (Aminadabe). Aberta a OT-005 (correções da Entrega 1 e avaliação do npm audit), trilha E, na branch `noite-2026-12-08`. Sem merge.
+
 ## 2026-12-08
 - Relatório da noite em `docs/controle/relatorio-noite-2026-12-08.md`: OT-002 mergeada na branch, Entrega 1 parcial (68 testes), PDF de exemplo e documentação na main.
 - OT-004 (Entrega 1) na branch `noite-2026-12-08`: `apps/lida-api` com três migrações, login do portal e do colaborador, cadastros do núcleo, salário com segunda trava, auditoria e exportação; `npm test` com 68 de 68 em cluster temporário. Web não feita. Sem revisão do Revisor nem aprovação do Carlos. Pendências na OT e em `checklists/E-OT-004.md`.

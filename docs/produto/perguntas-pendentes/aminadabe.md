@@ -35,3 +35,6 @@ Aminadabe, obrigado pelas respostas. Ficaram alguns pontos. Se não souber algum
 ## Material
 22. Pode enviar as planilhas de exames, treinamentos e certificados?
 23. Pode pedir à contabilidade um **exemplo do PDF de holerites com nomes e números trocados**? *É o que permite separar um por pessoa. (Q-033)*
+
+## Quem vê a equipe
+24. Existe gestor que cuida de gente de **mais de uma empresa** do grupo? *Hoje o sistema só aceita como gestor quem é de uma empresa que o RH que faz o cadastro atende, porque o gestor passa a ver a equipe, inclusive o salário. Se existir esse caso, precisamos saber quem é para liberar do jeito certo. (Q-054)*
