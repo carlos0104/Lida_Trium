@@ -12,7 +12,10 @@ export function comEscopo<T>(escopo: Escopo, fn: (tx: Tx) => Promise<T>): Promis
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`select set_config('app.organizacao_id', ${escopo.organizacaoId ?? ''}, true),
                                 set_config('app.usuario_id', ${escopo.usuarioId ?? ''}, true)`;
-    return fn(tx);
+    const resultado = await fn(tx);
+    // As travas adiadas (OT-005) rodam aqui, para a recusa sair como erro de consulta e não só no COMMIT.
+    await tx.$executeRawUnsafe('set constraints all immediate');
+    return resultado;
   });
 }
 

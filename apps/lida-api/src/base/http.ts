@@ -20,6 +20,10 @@ export const exigirCsrf: RequestHandler = (req, _res, next) => {
 export const tratarErros: ErrorRequestHandler = (erro, _req, res, _next) => {
   if (erro instanceof ErroHttp) return void res.status(erro.status).json({ erro: erro.codigo, ...(erro.detalhe ? { detalhe: erro.detalhe } : {}) });
   if (erro instanceof ZodError || erro?.type === 'entity.parse.failed') return void res.status(400).json({ erro: 'DADOS_INVALIDOS' });
+  // A recusa do banco não diz de quem é o contato (DEC-060).
+  if (erro?.code === 'P2010' && String(erro.meta?.message).includes('CONTATO_NAO_PERMITIDO')) {
+    return void res.status(409).json({ erro: 'CONTATO_NAO_PERMITIDO' });
+  }
   if (erro?.code === 'P2002') return void res.status(409).json({ erro: 'JA_EXISTE' });
   console.error('erro interno', erro?.name, erro?.code ?? '');
   res.status(500).json({ erro: 'ERRO_INTERNO' });

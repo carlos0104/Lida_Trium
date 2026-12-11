@@ -95,13 +95,27 @@ export async function encerrarSessao(ator: Ator, res: Response) {
   res.clearCookie('lida_rt', cookie('/api/auth'));
 }
 
-// Vínculo que dá acesso de colaborador: vale até o fim do dia do desligamento (P14). Pré-admissão não entra.
+// Vínculo que dá acesso de colaborador: já não vale no dia do desligamento (DEC-062). Pré-admissão não entra.
+// "Hoje" é sis_hoje(), no fuso America/Sao_Paulo.
 export async function pessoaComAcesso(tx: Tx, usuarioId: string) {
   const r = await tx.$queryRaw<{ id: string }[]>`
     select p.id from rh_pessoas p
      where p.usuario_id = ${usuarioId}::uuid and exists (
        select 1 from rh_vinculos v where v.pessoa_id = p.id and v.situacao <> 'pre_admissao'
-          and ((v.fim is null and v.situacao <> 'desligado') or v.fim >= sis_hoje()))`;
+          and ((v.fim is null and v.situacao <> 'desligado') or v.fim > sis_hoje()))`;
+  return r[0]?.id ?? null;
+}
+
+// Portal: a conta precisa de pessoa ligada (DEC-058). Quem foi desligado e não tem outro vínculo em vigor
+// não entra, qualquer que seja o papel (DEC-062). Pessoa sem desligamento nenhum entra.
+export async function pessoaDoPortal(tx: Tx, usuarioId: string) {
+  const r = await tx.$queryRaw<{ id: string }[]>`
+    select p.id from rh_pessoas p
+     where p.usuario_id = ${usuarioId}::uuid and (
+       exists (select 1 from rh_vinculos v where v.pessoa_id = p.id and v.situacao <> 'pre_admissao'
+                  and ((v.fim is null and v.situacao <> 'desligado') or v.fim > sis_hoje()))
+       or not exists (select 1 from rh_vinculos v where v.pessoa_id = p.id
+                  and (v.fim <= sis_hoje() or (v.fim is null and v.situacao = 'desligado'))))`;
   return r[0]?.id ?? null;
 }
 
@@ -115,13 +129,12 @@ export const autenticar: RequestHandler = async (req, _res, next) => {
     const m = await tx.sis_membros.findFirst({ where: { organizacao_id: c.org, usuario_id: c.sub } });
     if (!m) return null;
     const tipo = s.tipo as TipoSessao;
-    let pessoaId: string | null;
-    if (tipo === 'colaborador') {
-      pessoaId = await pessoaComAcesso(tx, c.sub);
-      if (!pessoaId) return null;
-    } else {
-      if (!m.ativo || m.papel === 'colaborador') return null;
-      pessoaId = (await tx.rh_pessoas.findFirst({ where: { usuario_id: c.sub }, select: { id: true } }))?.id ?? null;
+    const pessoaId = tipo === 'colaborador' ? await pessoaComAcesso(tx, c.sub)
+      : m.ativo && m.papel !== 'colaborador' ? await pessoaDoPortal(tx, c.sub) : null;
+    if (!pessoaId) {
+      // Sessão aberta cai de vez: não volta a valer numa recontratação.
+      await tx.$executeRaw`update sis_sessoes set revogada_em = now() where id = ${s.id}::uuid`;
+      return null;
     }
     return {
       usuarioId: c.sub, organizacaoId: c.org, sessaoId: s.id, tipo, membroId: m.id, pessoaId, mfaEm: s.mfa_em,

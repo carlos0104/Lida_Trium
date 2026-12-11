@@ -1,6 +1,6 @@
 // Uma regra só para listagem, rota :id, exportação e contagem (ADR-002 §3; revisão 1, seção 4).
 //  RH: vínculos das empresas do seu escopo. Gestor: só vínculos vigentes de que é o gestor (a obra não conta).
-//  Colaborador: os próprios. Administrador sem papel de RH não vê pessoas (P8, caminho mais restritivo).
+//  Colaborador: os próprios, menos o que está em pré-admissão (DEC-063). Administrador sem papel de RH não vê pessoas (P8, caminho mais restritivo).
 import type { Prisma } from '@prisma/client';
 import type { Tx } from '../base/db.ts';
 import { ErroHttp, naoEncontrado } from '../base/http.ts';
@@ -18,12 +18,12 @@ const NENHUM: Prisma.rh_vinculosWhereInput = { id: { in: [] } };
 export async function filtroVinculos(tx: Tx, ator: Ator): Promise<Prisma.rh_vinculosWhereInput> {
   if (ator.papel === 'rh') return { empresa_id: { in: await empresasDoRh(tx, ator) } };
   if (!ator.pessoaId) return NENHUM;
-  if (ator.papel === 'colaborador') return { pessoa_id: ator.pessoaId };
+  if (ator.papel === 'colaborador') return { pessoa_id: ator.pessoaId, situacao: { not: 'pre_admissao' } };
   if (ator.papel === 'gestor') {
     return {
       gestor_pessoa_id: ator.pessoaId,
       situacao: { not: 'pre_admissao' },
-      OR: [{ fim: null, situacao: { not: 'desligado' } }, { fim: { gte: await hoje(tx) } }],
+      OR: [{ fim: null, situacao: { not: 'desligado' } }, { fim: { gt: await hoje(tx) } }],
     };
   }
   return NENHUM;

@@ -1,4 +1,5 @@
 // Testes do Revisor (OT-004): lacunas de permissão não cobertas pela suíte do Dev. Dados fictícios.
+// R3, R4 e R5 corrigidos na OT-005.
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { desconectar } from '../src/base/db.ts';
@@ -30,7 +31,7 @@ beforeAll(async () => {
   YA = await a.criarEmpresa(orgA, rhA2);
   XB = await a.criarEmpresa(orgB, rhB);
   const g = await api.entrarPortal(orgB, 'gestor');
-  const p = await a.criarPessoa(orgB, g.usuario);
+  const p = g.pessoa;
   await a.criarVinculo(orgB, p.id, XB);
   gestorB = { ...g, pessoaId: p.id };
   pessoaA = await cadastrar(rhA, XA);
@@ -77,23 +78,23 @@ describe('tenant A × B pela API e pela URL', () => {
 });
 
 describe('escopo dentro da organização', () => {
-  // ACHADO R3: it.fails = comportamento atual confirmado; trocar para it quando corrigido ou decidido.
-  it.fails('RH de X não põe como gestor uma pessoa que só existe em Y (fora do escopo dele)', async () => {
+  // ACHADO R3.
+  it('RH de X não põe como gestor uma pessoa que só existe em Y (fora do escopo dele)', async () => {
     const deY = await cadastrar(rhA2, YA);
     const r = await cadastrar(rhA, XA, { gestorPessoaId: deY.pessoaId });
     expect(r.status).toBe(404);
   });
 
   // ACHADO R5.
-  it.fails('RH não altera o próprio cadastro de pessoa', async () => {
-    const p = await a.criarPessoa(orgA, rhA.usuario);
+  it('RH não altera o próprio cadastro de pessoa', async () => {
+    const p = rhA.pessoa;
     await a.criarVinculo(orgA, p.id, XA);
     const r = await rhA.c.patch(`/api/pessoas/${p.id}`, { nome: 'Outro Nome' });
     expect(r.status).toBe(403);
   });
 
   // ACHADO R4.
-  it.fails('colaborador não alcança vínculo em pré-admissão (dúvida 3 da OT)', async () => {
+  it('colaborador não alcança vínculo em pré-admissão (dúvida 3 da OT)', async () => {
     const p = await cadastrar(rhA, XA);
     const pre = await rhA.c.post('/api/pessoas', {
       pessoa: { nome: 'Pessoa Fictícia', cpf: p.cpf },

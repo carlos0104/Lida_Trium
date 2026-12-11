@@ -1,5 +1,6 @@
 // Contrato do envio. Regra e rota só conhecem isto (ADR-002 §1).
-export type Mensagem = { tipo: 'codigo' | 'confirmacao_2fa'; segredo: string };
+// 'aviso_troca_email': aviso ao contato antigo (DEC-060), sem segredo.
+export type Mensagem = { tipo: 'codigo' | 'confirmacao_2fa' | 'aviso_troca_email'; segredo: string };
 export interface CanalCodigo {
   enviar(destino: string, mensagem: Mensagem): Promise<void>;
 }

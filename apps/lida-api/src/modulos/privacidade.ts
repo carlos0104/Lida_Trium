@@ -49,7 +49,9 @@ rotasPrivacidade.get('/eu/exportacao', ...exigir('admin', 'rh', 'gestor', 'colab
       registroId: pessoaId, pessoaId, ip: a.ip, dispositivo: a.dispositivo,
     });
     const p = await tx.rh_pessoas.findUniqueOrThrow({ where: { id: pessoaId } });
-    const vinculos = await tx.rh_vinculos.findMany({ where: { pessoa_id: pessoaId }, orderBy: { inicio: 'asc' } });
+    const vinculos = await tx.rh_vinculos.findMany({
+      where: { pessoa_id: pessoaId, situacao: { not: 'pre_admissao' } }, orderBy: { inicio: 'asc' },
+    });
     const ids = vinculos.map((v) => v.id);
     const salarios = await tx.rh_salarios.findMany({ where: { vinculo_id: { in: ids } }, orderBy: { vigencia_inicio: 'asc' } });
     return {

@@ -5,6 +5,7 @@
 // Lista fixa: assinatura com schema + md5 do corpo e das opções, como revisados (A2).
 // Mudou a função na migração: o hash muda aqui no mesmo commit e passa pela revisão da trilha E.
 export const FUNCOES_AUTH = [
+  { assinatura: 'public.rh_avisar_troca_contato()', md5: '30c8548f5ba5e93b953ec2a87680ee8d' },
   { assinatura: 'public.sis_conferir_codigo(text, text)', md5: '9d357f59cf4dfbc43e52bb1931f22cc2' },
   { assinatura: 'public.sis_criar_confirmacao_2fa(text, text)', md5: 'eb5fab9cfe2a6cb3188d95d5a48c4e31' },
   { assinatura: 'public.sis_emitir_codigo(text, text, text)', md5: 'cd944c1b4ea4f5c9c9038862712b8f62' },

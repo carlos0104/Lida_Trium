@@ -81,7 +81,7 @@ describe('exportação dos próprios dados', () => {
 
   it('no portal exige 2FA recente', async () => {
     const g = await api.entrarPortal(org, 'gestor');
-    const p = await a.criarPessoa(org, g.usuario);
+    const p = g.pessoa;
     await a.criarVinculo(org, p.id, empresa);
     await g.c.get('/api/eu/exportacao').expect(200);
     await a.dono({ usuario: g.usuario }, "update sis_sessoes set mfa_em = now() - interval '16 minutes'");

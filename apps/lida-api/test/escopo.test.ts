@@ -28,10 +28,10 @@ async function cadastrar(quem: Sessao, empresaId: string, extra: Record<string, 
   return { ...(r.body as { pessoaId: string; vinculoId: string }), cpf, email };
 }
 
-// Portal ligado a uma pessoa (gestor). O vínculo da conta com a pessoa é feito por seed na Entrega 1.
+// Gestor com vínculo ativo na empresa do RH. A ligação da conta com a pessoa é feita por seed na Entrega 1.
 async function gestorComPessoa() {
   const s = await api.entrarPortal(org, 'gestor');
-  const p = await a.criarPessoa(org, s.usuario);
+  const p = s.pessoa;
   await a.criarVinculo(org, p.id, X);
   return { ...s, pessoaId: p.id };
 }

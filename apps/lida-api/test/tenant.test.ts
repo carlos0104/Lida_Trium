@@ -10,7 +10,7 @@ async function mundo() {
   const gestor = await a.criarUsuario(org, 'gestor');
   const colaborador = await a.criarUsuario(org, 'colaborador');
   const empresa = await a.criarEmpresa(org, rh);
-  const pGestor = await a.criarPessoa(org, gestor.usuario);
+  const pGestor = gestor.pessoa;
   const pColab = await a.criarPessoa(org, colaborador.usuario);
   const vinculo = await a.criarVinculo(org, pColab.id, empresa, { gestor: pGestor.id });
   await a.dono({ org }, "insert into rh_historico (vinculo_id, campo, vigencia, valor_novo) values ($1, 'situacao', '2020-01-01', 'ativo')", [vinculo]);
@@ -84,7 +84,7 @@ describe('filiação, escopo e vínculo (gatilhos)', () => {
 
   it('RH no escopo altera o vínculo de outra pessoa, mas não o próprio', async () => {
     expect((await a.app(doRh(), "update rh_vinculos set situacao = 'afastado' where id = $1", [A.vinculo])).rowCount).toBe(1);
-    const pRh = await a.criarPessoa(A.org, A.rh.usuario);
+    const pRh = A.rh.pessoa;
     const proprio = await a.criarVinculo(A.org, pRh.id, A.empresa);
     await expect(a.app(doRh(), "update rh_vinculos set situacao = 'afastado' where id = $1", [proprio])).rejects.toThrow(recusa);
   });

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-10
+- OT-005 (Dev) na branch `noite-2026-12-08`: migração `20261210000001_ot005` (conta do portal ligada à pessoa; contato de colaborador diferente do de usuário do portal, com aviso ao contato antigo; ninguém altera o próprio cadastro; CPF não muda pela aplicação), gestor só do escopo do RH, desligamento bloqueando no próprio dia e pré-admissão fora do alcance do colaborador. `npm test` com 91 de 91 em cluster temporário. `npm audit` avaliado, nada alterado nas versões. Falta REVISOR com `seguranca-lgpd` e aprovação do Carlos. Sem merge.
 - Fundador decidiu sobre o relatório da noite de 08/12: DEC-058 a DEC-063. Registrados RISK-039 a 041 e a pergunta Q-054 (Aminadabe). Aberta a OT-005 (correções da Entrega 1 e avaliação do npm audit), trilha E, na branch `noite-2026-12-08`. Sem merge.
 
 ## 2026-12-08

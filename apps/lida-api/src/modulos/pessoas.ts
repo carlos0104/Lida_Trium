@@ -106,7 +106,10 @@ async function conferirDestinos(tx: Tx, a: Ator, localId?: string | null, cargoI
     if (local.situacao === 'encerrada') throw new ErroHttp(409, 'LOCAL_ENCERRADO');
   }
   if (cargoId && !(await tx.rh_cargos.findFirst({ where: { id: cargoId } }))) throw naoEncontrado();
-  if (gestorId && !(await tx.rh_pessoas.findFirst({ where: { id: gestorId } }))) throw naoEncontrado();
+  // DEC-059: o gestor é de empresa do escopo do RH. Fora dele, igual a id inexistente.
+  if (gestorId && !(await tx.rh_vinculos.findFirst({
+    where: { pessoa_id: gestorId, empresa_id: { in: await empresasDoRh(tx, a) }, situacao: { notIn: ['pre_admissao', 'desligado'] } },
+  }))) throw naoEncontrado();
 }
 
 // Cria a pessoa e o vínculo. CPF já cadastrado e visível: reaproveita a pessoa (recontratação, CA2).
@@ -148,9 +151,10 @@ rotasPessoas.post('/pessoas', ...exigir('rh'), async (req, res) => {
     await registrar(tx, a, 'criar', 'rh_vinculos', vinculo.id, pessoa.id);
 
     // Sem e-mail não há acesso (DEC-035). Quem já tem usuário não é mexido.
-    if (!pessoa.usuario_id && d.pessoa.emailContato) {
+    // O destino do código é o e-mail gravado na pessoa (conferido, DEC-060), nunca o só informado no pedido.
+    if (!pessoa.usuario_id && pessoa.email_contato) {
       const [{ usuario }] = await tx.$queryRaw<{ usuario: string }[]>`
-        select sis_vincular_acesso(${hmac('cpf', pessoa.cpf)}, ${pessoa.nome}, ${d.pessoa.emailContato.toLowerCase()}) as usuario`;
+        select sis_vincular_acesso(${hmac('cpf', pessoa.cpf)}, ${pessoa.nome}, ${pessoa.email_contato.toLowerCase()}) as usuario`;
       if (!(await tx.sis_membros.findFirst({ where: { usuario_id: usuario, organizacao_id: a.organizacaoId } }))) {
         await tx.sis_membros.create({ data: { usuario_id: usuario, papel: 'colaborador' } });
       }
@@ -166,14 +170,20 @@ rotasPessoas.patch('/pessoas/:id', ...exigir(...TODOS), async (req, res) => {
   const id = idDaRota(req.params.id);
   const a = req.ator!;
   const resposta = await comEscopo(a, async (tx) => {
-    await pessoaVisivel(tx, a, id);
+    const { pessoa } = await pessoaVisivel(tx, a, id);
     exigirPapel(a, 'rh');
+    if (id === a.pessoaId) throw new ErroHttp(403, 'SEM_PERMISSAO');
     const d = pessoaZ.omit({ cpf: true }).partial().parse(req.body);
     const nova = await tx.rh_pessoas.update({
       where: { id },
       data: { nome: d.nome, nascimento: d.nascimento, email_contato: d.emailContato, telefone: d.telefone, endereco: d.endereco },
     });
     await registrar(tx, a, 'alterar', 'rh_pessoas', id, id, Object.keys(d));
+    // DEC-060: troca de contato tem registro próprio, só com o nome do campo. O aviso ao antigo é do banco.
+    const contatos: string[] = [];
+    if (d.emailContato !== undefined && d.emailContato !== pessoa.email_contato) contatos.push('emailContato');
+    if (d.telefone !== undefined && d.telefone !== pessoa.telefone) contatos.push('telefone');
+    if (contatos.length) await registrar(tx, a, 'trocar_contato', 'rh_pessoas', id, id, contatos);
     return verPessoa(a, nova);
   });
   res.json(resposta);

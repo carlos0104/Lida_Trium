@@ -1,0 +1,92 @@
+
+> test
+> node scripts/testar.mjs
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "lida_dev", schema "public" at "localhost:5499"
+
+4 migrations found in prisma/migrations
+
+Applying migration `20261208000001_base`
+Applying migration `20261208000002_login`
+Applying migration `20261208000003_salarios`
+Applying migration `20261210000001_ot005`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261208000001_base/
+    └─ migration.sql
+  └─ 20261208000002_login/
+    └─ migration.sql
+  └─ 20261208000003_salarios/
+    └─ migration.sql
+  └─ 20261210000001_ot005/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "lida_test", schema "public" at "localhost:5499"
+
+4 migrations found in prisma/migrations
+
+Applying migration `20261208000001_base`
+Applying migration `20261208000002_login`
+Applying migration `20261208000003_salarios`
+Applying migration `20261210000001_ot005`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261208000001_base/
+    └─ migration.sql
+  └─ 20261208000002_login/
+    └─ migration.sql
+  └─ 20261208000003_salarios/
+    └─ migration.sql
+  └─ 20261210000001_ot005/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+lida_dev · public.rh_avisar_troca_contato(): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_conferir_codigo(text, text): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_criar_confirmacao_2fa(text, text): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_emitir_codigo(text, text, text): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_fila_concluir(uuid, boolean): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_fila_pegar(): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_usar_confirmacao_2fa(text, boolean): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_usuario_por_email(text): dono passou de lida_dono para lida_auth
+lida_dev · public.sis_vincular_acesso(text, text, text): dono passou de lida_dono para lida_auth
+lida_test · public.rh_avisar_troca_contato(): dono passou de lida_dono para lida_auth
+lida_test · public.sis_conferir_codigo(text, text): dono passou de lida_dono para lida_auth
+lida_test · public.sis_criar_confirmacao_2fa(text, text): dono passou de lida_dono para lida_auth
+lida_test · public.sis_emitir_codigo(text, text, text): dono passou de lida_dono para lida_auth
+lida_test · public.sis_fila_concluir(uuid, boolean): dono passou de lida_dono para lida_auth
+lida_test · public.sis_fila_pegar(): dono passou de lida_dono para lida_auth
+lida_test · public.sis_usar_confirmacao_2fa(text, boolean): dono passou de lida_dono para lida_auth
+lida_test · public.sis_usuario_por_email(text): dono passou de lida_dono para lida_auth
+lida_test · public.sis_vincular_acesso(text, text, text): dono passou de lida_dono para lida_auth
+PostgreSQL 17.10 · conectado como lida_app
+Papel lida_dono · superusuário: false · ignora RLS: false · login: true · cria papel: false · cria banco: false · replicação: false
+Papel lida_app · superusuário: false · ignora RLS: false · login: true · cria papel: false · cria banco: false · replicação: false
+Papel lida_auth · superusuário: false · ignora RLS: false · login: false · cria papel: false · cria banco: false · replicação: false
+Filiações dos três papéis: nenhuma
+Configurações por papel ou banco (pg_db_role_setting): nenhuma
+Membros dos três papéis: nenhum
+Banco lida_dev · dono: lida_dono
+Banco lida_test · dono: lida_dono
+listen_addresses = localhost
+Schema public de lida_dev · dono: lida_dono
+Funções SECURITY DEFINER em lida_dev: 9
+Schema public de lida_test · dono: lida_dono
+Funções SECURITY DEFINER em lida_test: 9
+OK · papéis, donos, configurações, funções e rede conferidos.
+
+ RUN  v5.1.2 C:/Users/Peniel/Documents/Lida_Por_Trium/apps/lida-api
+
+
+ Test Files  8 passed (8)
+      Tests  91 passed (91)
+   Start at  21:22:44
+   Duration  84.62s (tests 87%, import 12%)
+

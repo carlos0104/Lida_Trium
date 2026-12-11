@@ -77,7 +77,7 @@ describe('portal', () => {
     const { body } = await c.post('/api/auth/mfa/iniciar', { token }).expect(200);
     const ativado = await c.post('/api/auth/mfa/ativar', { token, codigo: totpDe(body.segredo) }).expect(200);
     expect(ativado.body.codigosRecuperacao).toHaveLength(10);
-    await c.get('/api/auth/eu').expect(200, { papel: 'rh', tipo: 'portal', pessoaId: null });
+    await c.get('/api/auth/eu').expect(200, { papel: 'rh', tipo: 'portal', pessoaId: u.pessoa.id });
     // R5: o segredo sai da fila no envio.
     await expect(a.app({}, 'select * from sis_fila_email')).rejects.toThrow(/permission denied/);
 
@@ -201,19 +201,21 @@ describe('colaborador', () => {
     await api.cliente().post('/api/auth/codigo', { cpf }).expect(429);
   });
 
-  it('P14: entra no dia do desligamento; no dia seguinte, não', async () => {
-    const hoje = (await a.poolDono.query('select sis_hoje()::text as h, (sis_hoje() - 1)::text as o')).rows[0];
-    const noDia = await colaborador({ situacao: 'desligado', fim: hoje.h });
-    await entrar(noDia.cpf, await pedirCodigo(noDia)).expect(200);
-    const depois = await colaborador({ situacao: 'desligado', fim: hoje.o });
-    await entrar(depois.cpf, await pedirCodigo(depois)).expect(401);
+  it('DEC-062: não entra já no dia do desligamento, nem depois; data futura entra até a véspera', async () => {
+    const hoje = (await a.poolDono.query('select sis_hoje()::text as h, (sis_hoje() - 1)::text as o, (sis_hoje() + 1)::text as f')).rows[0];
+    for (const fim of [hoje.h, hoje.o]) {
+      const x = await colaborador({ situacao: 'desligado', fim });
+      await entrar(x.cpf, await pedirCodigo(x)).expect(401);
+    }
+    const futuro = await colaborador({ situacao: 'desligado', fim: hoje.f });
+    await entrar(futuro.cpf, await pedirCodigo(futuro)).expect(200);
   });
 
   it('desligado perde o acesso na requisição seguinte', async () => {
     const col = await colaborador();
     const c = await api.entrarColaborador(col.cpf, col.destino);
     await c.get('/api/auth/eu').expect(200);
-    await a.dono({ org }, "update rh_vinculos set situacao = 'desligado', fim = sis_hoje() - 1 where pessoa_id in (select id from rh_pessoas where usuario_id = $1)", [col.usuario]);
+    await a.dono({ org }, "update rh_vinculos set situacao = 'desligado', fim = sis_hoje() where pessoa_id in (select id from rh_pessoas where usuario_id = $1)", [col.usuario]);
     await c.get('/api/auth/eu').expect(401);
   });
 });
@@ -235,7 +237,7 @@ describe('banco e ambiente', () => {
 
   it('A3: dentro das funções do lida_auth toda tabela tem schema', async () => {
     const f = await a.poolDono.query("select proname, prosrc from pg_proc where proowner = 'lida_auth'::regrole");
-    expect(f.rowCount).toBe(8);
+    expect(f.rowCount).toBe(9);
     for (const { proname, prosrc } of f.rows) {
       expect(prosrc.match(/(?<![.\w])(sis|rh)_(usuarios|credenciais|membros|codigos|confirmacoes|fila_email|organizac|usuario_atual|organizacao_atual)\w*/g), proname).toBeNull();
     }

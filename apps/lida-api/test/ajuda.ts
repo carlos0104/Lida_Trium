@@ -52,11 +52,16 @@ export async function criarOrganizacao() {
   return org;
 }
 
+// Conta do portal nasce já ligada a uma pessoa (DEC-058), na mesma transação.
 export async function criarUsuario(org: string, papel: 'admin' | 'rh' | 'gestor' | 'colaborador', email?: string) {
   const usuario = randomUUID();
-  await dono({ usuario }, 'insert into sis_usuarios (id, nome, email) values ($1, $2, $3)', [usuario, `Usuário ${papel}`, email ?? null]);
-  const m = await dono({ org }, 'insert into sis_membros (usuario_id, papel) values ($1, $2) returning id', [usuario, papel]);
-  return { usuario, membro: m.rows[0].id as string };
+  return como(poolDono, { org, usuario }, async (c) => {
+    await c.query('insert into sis_usuarios (id, nome, email) values ($1, $2, $3)', [usuario, `Usuário ${papel}`, email ?? null]);
+    const m = await c.query('insert into sis_membros (usuario_id, papel) values ($1, $2) returning id', [usuario, papel]);
+    const p = papel === 'colaborador' ? undefined
+      : (await c.query("insert into rh_pessoas (nome, cpf, usuario_id) values ('Pessoa Fictícia', $1, $2) returning id, cpf", [cpfFicticio(), usuario])).rows[0] as { id: string; cpf: string };
+    return { usuario, membro: m.rows[0].id as string, pessoa: p! };
+  });
 }
 
 export async function criarEmpresa(org: string, ...rhs: { membro: string }[]) {

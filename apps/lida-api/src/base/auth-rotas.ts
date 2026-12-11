@@ -8,7 +8,7 @@ import { comEscopo } from './db.ts';
 import { ErroHttp, origem } from './http.ts';
 import { limitar } from './limite.ts';
 import { custoSenha, hashFicticio } from './senha.ts';
-import { autenticar, criarSessao, encerrarSessao, exigir, pessoaComAcesso, renovarSessao } from './sessao.ts';
+import { autenticar, criarSessao, encerrarSessao, exigir, pessoaComAcesso, pessoaDoPortal, renovarSessao } from './sessao.ts';
 import { novoSegredo, passoDoCodigo } from './totp.ts';
 
 export const rotasAuth = Router();
@@ -34,12 +34,12 @@ rotasAuth.post('/login', async (req, res) => {
       where: { usuario_id: achado.usuario_id, ativo: true, papel: { in: ['admin', 'rh', 'gestor'] } },
       orderBy: { criado_em: 'asc' },
     }));
-  if (!confere || !filiacao) {
+  const escopo = { organizacaoId: filiacao?.organizacao_id ?? '', usuarioId: achado.usuario_id };
+  if (!confere || !filiacao || !(await comEscopo(escopo, (tx) => pessoaDoPortal(tx, achado.usuario_id)))) {
     await comEscopo({}, (tx) => auditar(tx, { acao: 'login_falhou', ...origem(req) }));
     throw credencial();
   }
 
-  const escopo = { organizacaoId: filiacao.organizacao_id, usuarioId: achado.usuario_id };
   const totp = await comEscopo(escopo, async (tx) => {
     const c = await tx.sis_credenciais.findUnique({ where: { usuario_id: achado.usuario_id } });
     if (c?.senha_hash && bcrypt.getRounds(c.senha_hash) !== custoSenha) {
