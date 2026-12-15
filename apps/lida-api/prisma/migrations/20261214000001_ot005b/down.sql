@@ -1,3 +1,5 @@
+-- ATENÇÃO: desfazer a OT-005b REABRE o M2 (LGPD): o telefone antigo volta a ser gravado na fila, sem prazo e sem
+-- ligação com organização ou pessoa. Usar somente com o aval do Carlos.
 -- Volta da OT-005b. Os avisos de telefone apagados na ida não voltam (era o objetivo).
 -- Os registros de auditoria ficam. A função do aviso volta como do lida_dono, com o corpo da OT-005.
 -- Para a troca de contato voltar a funcionar: scripts/funcoes-auth.mjs do commit anterior e npm run db:donos-auth.
