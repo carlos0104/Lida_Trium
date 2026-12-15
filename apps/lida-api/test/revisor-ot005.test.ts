@@ -155,8 +155,9 @@ describe('DEC-062: contornos do desligamento', () => {
   });
 });
 
-describe('migração da OT-005 sozinha: volta e ida com avisos na fila', () => {
+describe('migrações da OT-005 e OT-005b: volta e ida com avisos na fila', () => {
   const pasta = path.resolve(import.meta.dirname, '../prisma/migrations/20261210000001_ot005');
+  const pastaB = path.resolve(import.meta.dirname, '../prisma/migrations/20261214000001_ot005b');
   const CATALOGO = `
     select 'coluna ' || table_name || '.' || column_name || ' ' || is_nullable as x from information_schema.columns where table_schema = 'public'
     union all select 'funcao ' || oid::regprocedure::text || ' ' || prosecdef || ' ' || md5(replace(prosrc, chr(13), '')) from pg_proc where pronamespace = 'public'::regnamespace
@@ -164,39 +165,65 @@ describe('migração da OT-005 sozinha: volta e ida com avisos na fila', () => {
     union all select 'restricao ' || conname || ' ' || pg_get_constraintdef(oid) from pg_constraint where connamespace = 'public'::regnamespace
     order by 1`;
 
-  it('volta só da OT-005 deixa o catálogo anterior, apaga só os avisos, e a ida restaura', async () => {
+  it('a volta deixa o catálogo anterior e apaga só os avisos; a ida da OT-005b apaga o telefone já gravado', async () => {
     const c = new pg.Client({ connectionString: a.urlDono.replace(/\/lida_test$/, '/lida_dev') });
     await c.connect();
     try {
       const foto = async () => (await c.query(CATALOGO)).rows.map((r) => r.x ?? Object.values(r)[0]);
       const depois = await foto();
-      // Dados: organização, conta do portal com pessoa, troca de contato (gera os dois avisos) e um código comum.
+      // Dados: organização, conta do portal com pessoa, troca de contato (aviso só ao e-mail) e um código comum.
       const o = randomUUID(), u = randomUUID();
       await c.query('begin');
       await c.query("select set_config('app.organizacao_id', $1, true), set_config('app.usuario_id', $2, true)", [o, u]);
       await c.query("insert into sis_organizacoes (id, nome) values ($1, 'Org fictícia')", [o]);
       await c.query("insert into sis_usuarios (id, nome, email) values ($1, 'x', $2)", [u, api.email()]);
       await c.query("insert into sis_membros (usuario_id, papel) values ($1, 'gestor')", [u]);
+      await c.query('alter table sis_fila_email no force row level security');
       await c.query("insert into rh_pessoas (nome, cpf, usuario_id, email_contato, telefone) values ('Pessoa Fictícia', $1, $2, $3, '11912345678')", [a.cpfFicticio(), u, api.email()]);
       await c.query("update rh_pessoas set email_contato = $1, telefone = '11987654321' where usuario_id = $2", [api.email(), u]);
-      await c.query('alter table sis_fila_email no force row level security');
       await c.query("insert into sis_fila_email (usuario_id, destino, tipo) values ($1, 'x@exemplo.test', 'codigo')", [u]);
       await c.query('commit');
       const contar = async () => (await c.query("select tipo, count(*)::int as n from sis_fila_email where usuario_id = $1 or usuario_id is null group by tipo order by tipo", [u])).rows;
       await c.query('alter table sis_fila_email no force row level security');
       const filaAntes = await contar();
       await c.query('alter table sis_fila_email force row level security');
-      expect(filaAntes.map((r) => r.tipo)).toEqual(expect.arrayContaining(['aviso_troca_email', 'aviso_troca_telefone', 'codigo']));
+      expect(filaAntes.map((r) => r.tipo)).toEqual(['aviso_troca_email', 'codigo'].sort());
+      const sql = (dir: string, f: string) => c.query(readFileSync(path.join(dir, f), 'utf8'));
+      const lerFila = async () => {
+        await c.query('alter table sis_fila_email no force row level security');
+        const r = await contar();
+        await c.query('alter table sis_fila_email force row level security');
+        return r;
+      };
+      const tipos = async () => (await lerFila()).map((r) => r.tipo);
+      // A linha que o gatilho da OT-005 gravava (depois da volta, ele só grava após o donos-auth).
+      const gravarAvisoTelefone = async (fone: string) => {
+        await c.query('alter table sis_fila_email no force row level security');
+        await c.query("insert into sis_fila_email (destino, tipo, pego_em) values ($1, 'aviso_troca_telefone', 'infinity')", [fone]);
+        await c.query('alter table sis_fila_email force row level security');
+      };
 
-      await c.query(readFileSync(path.join(pasta, 'down.sql'), 'utf8'));
+      // M2: no estado da OT-005 o número é gravado; a ida da OT-005b o apaga.
+      await sql(pastaB, 'down.sql');
+      await gravarAvisoTelefone('11911112222');
+      expect(await tipos()).toContain('aviso_troca_telefone');
+      await sql(pastaB, 'migration.sql');
+      expect(await tipos()).not.toContain('aviso_troca_telefone');
+      expect(await tipos()).toContain('aviso_troca_email');
+      expect(await foto()).toEqual(depois);
+
+      // Volta das duas, com os dois tipos de aviso na fila.
+      await sql(pastaB, 'down.sql');
+      await gravarAvisoTelefone('11933334444');
+      expect(await tipos()).toContain('aviso_troca_telefone');
+      await sql(pasta, 'down.sql');
       const antes = await foto();
       expect(antes).not.toEqual(depois);
       expect(antes.some((l: string) => l.includes('rh_avisar_troca_contato'))).toBe(false);
-      await c.query('alter table sis_fila_email no force row level security');
-      expect(await contar()).toEqual([{ tipo: 'codigo', n: 1 }]);
-      await c.query('alter table sis_fila_email force row level security');
+      expect(await lerFila()).toEqual([{ tipo: 'codigo', n: 1 }]);
 
-      await c.query(readFileSync(path.join(pasta, 'migration.sql'), 'utf8'));
+      await sql(pasta, 'migration.sql');
+      await sql(pastaB, 'migration.sql');
       expect(await foto()).toEqual(depois);
     } finally {
       await c.query('rollback').catch(() => {});

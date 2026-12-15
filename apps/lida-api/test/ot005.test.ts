@@ -1,4 +1,4 @@
-// OT-005: DEC-058 a DEC-063, pela API e direto no banco. Dados fictícios.
+// OT-005 e OT-005b: DEC-058 a DEC-064 e M2 do Revisor, pela API e direto no banco. Dados fictícios.
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { desconectar } from '../src/base/db.ts';
@@ -184,12 +184,13 @@ describe('DEC-060: contato do colaborador não é o de usuário do portal', () =
     expect((await a.dono({ org }, 'select * from rh_pessoas where cpf = $1', [cpf])).rows).toEqual([]);
   });
 
-  it('na alteração, inclusive o contato da própria conta igual ao login dela', async () => {
+  it('na alteração: login ou contato de outra pessoa do portal é recusado', async () => {
     const p = await cadastrar(rh, X);
-    for (const corpo of [{ emailContato: rh.email }, { emailContato: emailGestor }, { telefone: formatado(foneGestor) }]) {
+    for (const corpo of [{ emailContato: rh.email }, { emailContato: gestor.email }, { emailContato: emailGestor }, { telefone: formatado(foneGestor) }]) {
       expect((await rh.c.patch(`/api/pessoas/${p.pessoaId}`, corpo).expect(409)).body).toEqual(recusado);
     }
-    expect((await rh.c.patch(`/api/pessoas/${gestor.pessoa.id}`, { emailContato: gestor.email }).expect(409)).body).toEqual(recusado);
+    // Na pessoa do próprio gestor: o login de OUTRA conta segue barrado.
+    expect((await rh.c.patch(`/api/pessoas/${gestor.pessoa.id}`, { emailContato: rh.email }).expect(409)).body).toEqual(recusado);
     expect((await rh.c.get(`/api/pessoas/${p.pessoaId}`).expect(200)).body.emailContato).toBe(p.email);
   });
 
@@ -198,10 +199,11 @@ describe('DEC-060: contato do colaborador não é o de usuário do portal', () =
     const telefone = fone();
     const colab = await cadastrar(rh, X, {}, { emailContato: repetido, telefone });
     await expect(a.criarUsuario(org, 'gestor', repetido)).rejects.toThrow(/CONTATO_NAO_PERMITIDO/);
-    // Ligar a conta à pessoa cujo e-mail é o próprio login.
+    // DEC-064: ligar a conta à pessoa cujo e-mail de contato é o próprio login passa.
     const usuario = (await a.dono({ org }, 'select usuario_id from rh_pessoas where id = $1', [colab.pessoaId])).rows[0].usuario_id;
     await a.dono({ usuario }, 'update sis_usuarios set email = $1 where id = $2', [repetido, usuario]);
-    await expect(a.dono({ org }, "update sis_membros set papel = 'gestor' where usuario_id = $1", [usuario])).rejects.toThrow(/CONTATO_NAO_PERMITIDO/);
+    await a.dono({ org }, "update sis_membros set papel = 'gestor' where usuario_id = $1", [usuario]);
+    await a.dono({ org }, "update sis_membros set papel = 'colaborador' where usuario_id = $1", [usuario]);
     await a.dono({ usuario }, 'update sis_usuarios set email = null where id = $1', [usuario]);
     // Conta nova numa pessoa cujo telefone já é de outro colaborador.
     await cadastrar(rh, X, {}, { telefone });
@@ -221,26 +223,79 @@ describe('DEC-060: contato do colaborador não é o de usuário do portal', () =
     expect((await a.dono({ org }, 'select usuario_id from rh_pessoas where cpf = $1', [cpf])).rows[0].usuario_id).toBeNull();
   });
 
-  it('troca de contato: auditoria só com o nome do campo, aviso ao e-mail antigo e telefone retido', async () => {
+  it('troca de contato: auditoria só com o nome do campo, aviso ao e-mail antigo e nenhum telefone guardado', async () => {
     const antigo = fone();
     const p = await cadastrar(rh, X, {}, { telefone: antigo });
     const novo = { emailContato: api.email(), telefone: fone() };
     await rh.c.patch(`/api/pessoas/${p.pessoaId}`, novo).expect(200);
+    const auditoria = async (acao: string) => (await a.app({ org, usuario: rh.usuario },
+      'select * from sis_auditoria where acao = $1 and pessoa_id = $2', [acao, p.pessoaId])).rows;
 
-    const trocas = (await a.app({ org, usuario: rh.usuario }, "select * from sis_auditoria where acao = 'trocar_contato' and pessoa_id = $1", [p.pessoaId])).rows;
+    const trocas = await auditoria('trocar_contato');
     expect(trocas.map((t) => t.campos)).toEqual([['emailContato', 'telefone']]);
     for (const valor of [p.email, novo.emailContato, antigo, novo.telefone]) expect(JSON.stringify(trocas)).not.toContain(valor);
 
     const aviso = await api.ultimaMensagem(p.email);
     expect(aviso).toMatchObject({ tipo: 'aviso_troca_email', segredo: '' });
     expect(JSON.stringify(aviso)).not.toContain(novo.emailContato);
-    // Telefone: não há canal. Fica na fila, sem constar como enviado nem como falha.
-    expect(await fila(antigo)).toEqual([{ tipo: 'aviso_troca_telefone', secret_enc: null, enviado_em: null, falhou_em: null, pego_em: 'infinity' }]);
-    expect(await api.ultimaMensagem(antigo)).toBeUndefined();
 
-    // Mesmo contato escrito de outro jeito, ou outro campo: sem aviso novo.
+    // M2: não há canal. O número antigo não entra na fila; fica o registro, na organização e na pessoa.
+    expect(await fila(antigo)).toEqual([]);
+    expect(await api.ultimaMensagem(antigo)).toBeUndefined();
+    const semCanal = await auditoria('aviso_telefone_nao_enviado_sem_canal');
+    expect(semCanal).toMatchObject([{ organizacao_id: org, ator_id: rh.usuario, pessoa_id: p.pessoaId, campos: ['telefone'] }]);
+    for (const valor of [antigo, novo.telefone]) expect(JSON.stringify(semCanal)).not.toContain(valor);
+    expect((await rh.c.get(`/api/pessoas/${p.pessoaId}/auditoria`).expect(200)).text).toContain('aviso_telefone_nao_enviado_sem_canal');
+
+    // Mesmo contato escrito de outro jeito, ou outro campo: sem registro novo.
     await rh.c.patch(`/api/pessoas/${p.pessoaId}`, { telefone: formatado(novo.telefone), endereco: 'Rua Inventada, 4' }).expect(200);
-    expect(await fila(novo.telefone)).toEqual([]);
+    expect(await auditoria('aviso_telefone_nao_enviado_sem_canal')).toHaveLength(1);
+  });
+
+  it('M2: a fila não aceita mais aviso de telefone, nem pelo lida_dono', async () => {
+    await expect(a.como(a.poolDono, {}, async (c) => {
+      await c.query('alter table sis_fila_email no force row level security');
+      await c.query("insert into sis_fila_email (destino, tipo) values ('11900000000', 'aviso_troca_telefone')");
+    })).rejects.toThrow(/sis_fila_email_(tipo|usuario)_check/);
+  });
+});
+
+describe('DEC-064: a própria pessoa repete o contato; o de outra pessoa segue barrado', () => {
+  const recusado = { erro: 'CONTATO_NAO_PERMITIDO' };
+  let eu: Sessao; // RH: é a própria pessoa do teste
+  const meuFone = fone();
+  beforeAll(async () => {
+    eu = await api.entrarPortal(org, 'rh');
+    await a.dono({ org }, 'insert into sis_membro_empresas (membro_id, empresa_id) values ($1, $2)', [eu.membro, X]);
+    await a.criarVinculo(org, eu.pessoa.id, X);
+  });
+
+  it('outro RH grava o login e o telefone na pessoa; a recontratação dela também passa', async () => {
+    await rh.c.patch(`/api/pessoas/${eu.pessoa.id}`, { emailContato: eu.email.toUpperCase(), telefone: formatado(meuFone) }).expect(200);
+    await enviar(rh, X, { cpf: eu.pessoa.cpf, emailContato: eu.email, telefone: meuFone }, { tipo: 'PJ' }).expect(201);
+  });
+
+  it('no banco: conta do portal nasce com pessoa que usa o próprio login', async () => {
+    const usuario = randomUUID(), email = api.email();
+    await a.como(a.poolDono, { org, usuario }, async (c) => {
+      await c.query("insert into sis_usuarios (id, nome, email) values ($1, 'x', $2)", [usuario, email]);
+      await c.query("insert into sis_membros (usuario_id, papel) values ($1, 'gestor')", [usuario]);
+      await c.query("insert into rh_pessoas (nome, cpf, usuario_id, email_contato, telefone) values ('Pessoa Fictícia', $1, $2, $3, $4)",
+        [a.cpfFicticio(), usuario, email, fone()]);
+    });
+  });
+
+  it('não abre brecha: o e-mail e o telefone do RH não entram em OUTRO colaborador', async () => {
+    const p = await cadastrar(rh, X);
+    const cpf = a.cpfFicticio();
+    for (const contato of [{ emailContato: eu.email }, { emailContato: eu.email.toUpperCase() }, { telefone: meuFone }]) {
+      expect((await enviar(eu, X, { cpf, ...contato }).expect(409)).body).toEqual(recusado);
+      expect((await eu.c.patch(`/api/pessoas/${p.pessoaId}`, contato).expect(409)).body).toEqual(recusado);
+    }
+    expect((await a.dono({ org }, 'select * from rh_pessoas where cpf = $1', [cpf])).rows).toEqual([]);
+    await expect(a.app({ org, usuario: eu.usuario }, 'update rh_pessoas set email_contato = $1 where id = $2', [eu.email, p.pessoaId]))
+      .rejects.toThrow(/CONTATO_NAO_PERMITIDO/);
+    expect((await rh.c.get(`/api/pessoas/${p.pessoaId}`).expect(200)).body.emailContato).toBe(p.email);
   });
 });
 
