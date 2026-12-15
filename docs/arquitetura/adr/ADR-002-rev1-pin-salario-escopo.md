@@ -1,6 +1,6 @@
 # ADR-002 rev. 1 — PIN de assinatura, aparelho de terceiro, salário ao gestor e escopo por equipe
 
-- Data: 08/12/2026 · OT-003 (trilha E) · Status: **Aprovada provisoriamente pelo Carlos em 08/12/2026, só para a branch `noite-2026-12-08` (DEC-057); confirmação pendente** (seção 11) · Revisa o ADR-002 (aceito, DEC-034), que **não** é editado até a aprovação.
+- Data: 08/12/2026 · OT-003 (trilha E) · Status: **Aprovada pelo Carlos: provisoriamente em 08/12/2026 (DEC-057) e confirmada em 14/12/2026 (DEC-068)** (seção 11) · Revisa o ADR-002 (aceito, DEC-034), que **não** é editado até a aprovação.
 - **Versão 2.** Incorpora os pareceres do DBA (`docs/controle/qa/2026-12-08-OT-003-dba.md`, D1 a D12) e da seguranca-lgpd (`docs/controle/qa/2026-12-08-OT-003-seguranca-lgpd.md`, S1 a S10), ambos sobre a versão 1. **Esta versão 2 ainda não foi revisada por eles.** Falta também o checklist estrutural do Carlos.
 - Entrada: DEC-036 a DEC-053; REQ-NUC-004 a 007; REQ-DOC-004, 007, 008, 010; parecer `docs/controle/qa/2026-12-08-PRD-P2-seguranca-lgpd.md` (A1 a A6, A10). O selo do PDF (DEC-055) e o hash encadeado (A6) têm decisão própria e aqui só são citados. O PDF de exemplo (DEC-056) vem depois desta revisão.
 - Convenção: **[PROPOSTA]** marca número ou mecanismo que não está em decisão; só vale se o Carlos aprovar. O corpo segue as DEC atuais (a DEC-052 vale até o fundador mudar).

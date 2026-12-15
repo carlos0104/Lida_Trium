@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- Registro (Maestro), por ordem escrita do fundador: DEC-068. Confirmada a DEC-057 (ADR-002 rev. 1), aprovados os checklists E-OT-002, 003, 004 e 005, e autorizado o merge da `noite-2026-12-08` na `main`. Governança: **LIBERADO PARA O FUNDADOR** (sem bloqueio). Pareceres da `seguranca-lgpd` aceitos como arquivos próprios.
 - Revisor: extratos da `seguranca-lgpd` refeitos em `b6d6daa` **CONFIRMADOS** pela conferência literal contra os relatórios (R2, M1 e as erratas presentes; nenhuma linha que não seja literal). O veredito da OT-005c/d passa a **LIBERADO**, e o merge da branch inteira fica tecnicamente liberado. Falta só o que não é de agente: o Carlos aprovar E-OT-002 a 005 e confirmar a DEC-057, e o fundador aprovar o merge.
 - OT-005c/d (Revisor, 3ª passada, diff `03179c4..8f3124b`): **DEVOLVIDO, só documentação**. Os pareceres extraídos da `seguranca-lgpd` omitem R2 (OT-004) e M1 (OT-005); erratas do Revisor acrescentadas aos relatórios da OT-005 e da 005b. Código, `db:check` (N4) e checklists conferem. B8 é a máquina carregada (110 de 110 duas vezes com CPU em 20-26%) e não bloqueia. Merge com a `main` limpo (`merge-tree`). Merge da branch liberado tecnicamente depois da correção dos pareceres. Relatório: `docs/controle/qa/2026-12-14-OT-005cd-revisor.md`.
 - OT-005d (Dev), N4 do Revisor, a pedido do Carlos: o `db:check` passa a exigir RLS ligada e forçada em `sis_fila_email`, com teste que desliga e confere a recusa. Sem mudança em `src/` nem em migração. `npm test` com 110 de 110 na porta 5499. Sem merge.
