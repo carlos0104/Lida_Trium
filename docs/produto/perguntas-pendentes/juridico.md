@@ -17,3 +17,4 @@ Contexto: o colaborador assinará documentos trabalhistas pelo celular. Entra no
 6. Prazos de guarda de documentos assinados (inclusive substituídos e de desligados), arquivos de ponto, assinaturas, atestados e trilha de auditoria. *(Q-042)*
 7. Podemos guardar o IP completo e o aparelho na trilha de assinatura? Qual a base legal e por quanto tempo?
 8. ★ Enviar holerite e cartão de ponto assinados a **clientes** para aprovar medições: qual a base legal, o que pode ir (dá para ocultar valores ou descontos?) e o que o colaborador precisa saber antes? *(Q-052)*
+10. Quando o colaborador baixa os próprios dados pelo sistema, um vínculo ainda em **pré-admissão** (com o salário dele) precisa entrar? Hoje fica de fora. *(Q-055)*

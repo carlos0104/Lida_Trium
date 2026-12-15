@@ -1,0 +1,79 @@
+OT-002 · revisor · 08/12/2026 · cluster temporário na porta 5499 (pasta nova na scratchpad) · objetos fictícios
+
+== 1. Filiação, REPLICATION e funções (db:check) ==
+PASSOU · estado normal db:check · exit 0
+PASSOU · grant lida to lida_dono · exit 1 · FALHA · lida_dono não pode ser membro de lida. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · grant pg_read_all_data to lida_dono · exit 1 · FALHA · lida_dono não pode ser membro de pg_read_all_data. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · alter role lida_dono replication · exit 1 · FALHA · lida_dono não pode ter REPLICATION.
+PASSOU · grant pg_write_all_data to lida_dono with inherit false, set false · exit 1 · FALHA · lida_dono não pode ser membro de pg_write_all_data. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · grant lida to lida_app · exit 1 · FALHA · lida_app não pode ser membro de lida. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · grant pg_read_all_data to lida_app · exit 1 · FALHA · lida_app não pode ser membro de pg_read_all_data. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · alter role lida_app replication · exit 1 · FALHA · lida_app não pode ter REPLICATION.
+PASSOU · grant pg_write_all_data to lida_app with inherit false, set false · exit 1 · FALHA · lida_app não pode ser membro de pg_write_all_data. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · grant lida to lida_auth · exit 1 · FALHA · lida_auth não pode ser membro de lida. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · grant pg_read_all_data to lida_auth · exit 1 · FALHA · lida_auth não pode ser membro de pg_read_all_data. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · alter role lida_auth replication · exit 1 · FALHA · lida_auth não pode ter REPLICATION.
+PASSOU · grant pg_write_all_data to lida_auth with inherit false, set false · exit 1 · FALHA · lida_auth não pode ser membro de pg_write_all_data. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · grant lida_dono to lida_app · exit 1 · FALHA · lida_app não pode ser membro de lida_dono. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · grant lida_dono to lida_auth · exit 1 · FALHA · lida_auth não pode ser membro de lida_dono. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · grant lida_auth to lida_dono · exit 1 · FALHA · lida_dono não pode ser membro de lida_auth. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · grant lida_app to lida_dono · exit 1 · FALHA · lida_dono não pode ser membro de lida_app. Pare o banco e rode "npm run db" de novo (a subida remove a filiação).
+PASSOU · controle restaurado · exit 0
+PASSOU · DEFINER correta do lida_auth aceita · exit 0 OK · papéis, donos, configurações, funções e rede conferidos.
+PASSOU · search_path com aspas (falso positivo aceitavel?) · proconfig [[{"proconfig":["search_path=public, pg_temp"]}]] · exit 0
+PASSOU · EXECUTE para PUBLIC repassado por grant option · exit 1 FALHA · lida_test: rv_g() não pode ter EXECUTE para PUBLIC.
+PASSOU · controle restaurado (funções) · exit 0
+TODOS PASSARAM
+
+== 2. Filiações plantadas (inclui ADMIN OPTION repassada pelo lida_dono) e nova subida ==
+[]
+PASSOU · plantado: db:check falha · exit 1 · 9 falhas
+TODOS PASSARAM
+Filiação indevida removida (ou já removida pela cascata): lida_app era membro de lida (concedida por lida).
+Filiação indevida removida (ou já removida pela cascata): lida_app era membro de lida_dono (concedida por lida).
+Filiação indevida removida (ou já removida pela cascata): lida_app era membro de pg_read_all_data (concedida por lida_dono).
+Filiação indevida removida (ou já removida pela cascata): lida_auth era membro de pg_write_all_data (concedida por lida).
+Filiação indevida removida (ou já removida pela cascata): lida_dono era membro de lida_auth (concedida por lida).
+Filiação indevida removida (ou já removida pela cascata): lida_dono era membro de pg_read_all_data (concedida por lida).
+PASSOU · depois da subida: db:check OK · exit 0 OK · papéis, donos, configurações, funções e rede conferidos.
+[[{"count":"0"}]]
+TODOS PASSARAM
+
+== 3. Terceira subida (idempotência) ==
+linhas 'Filiação indevida' na terceira subida: 0
+Postgres 17 da Lida em localhost:5499 (bancos lida_dev e lida_test). Ctrl+C para parar.
+
+== 4. Trava de LIDA_PGDATA (cópia do db.mjs com pasta padrão falsa e porta padrão 5498; testes na 5497) ==
+[windows] <scratch>\fake\.pgdata -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[maiusculas] <scratch>\FAKE\.PGDATA -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[barra normal] <scratch>/fake/.pgdata -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[barra final] <scratch>\fake\.pgdata\ -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[prefixo ?] \\?\<scratch>\fake\.pgdata -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[prefixo .] \\.\<scratch>\fake\.pgdata -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[UNC localhost] \\localhost\C$\<scratch>\fake\.pgdata -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[UNC 127.0.0.1] \\127.0.0.1\C$\<scratch>\fake\.pgdata -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[ponto final] <scratch>\fake\.pgdata. -> LIDA_PGDATA não pode ter nome terminado em ponto ou espaço.
+[espaco final] <scratch>\fake\.pgdata  -> LIDA_PGDATA não pode ter nome terminado em ponto ou espaço.
+[barra-ponto] <scratch>\fake\.pgdata\. -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[volta-e-entra] <scratch>\fake\.pgdata\..\.pgdata -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[ponto+barra] <scratch>\fake\.pgdata.\ -> LIDA_PGDATA não pode ter nome terminado em ponto ou espaço.
+[nome curto 8.3] primeira tentativa: o cmd não devolveu o nome curto (aspas); refeito abaixo pelo PowerShell
+[juncao] <scratch>\junc -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[relativo] fake/.pgdata -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum
+[sem LIDA_PGDATA, porta 5497] -> LIDA_PGDATA e LIDA_PGPORT andam juntos: use outra pasta E outra porta, ou nenhum dos dois.
+[outra pasta com trava] -> Existe um postmaster.pid em <scratch>\outra. Com LIDA_PGDATA o script nunca apaga essa trava (exit 1; arquivo continua lá)
+outra/postmaster.pid
+[padrao, PID vivo 3416] -> O postmaster.pid aponta para o PID 3416, que é um processo postgres, mas a porta 5498 est
+fake/.pgdata/postmaster.pid
+[padrao, PID negativo vivo] -> O postmaster.pid aponta para o PID 3416, que é um processo postgres, mas a porta 5498 est
+fake/.pgdata/postmaster.pid
+[padrao, PID ilegivel] -> Não reconheci o conteúdo do postmaster.pid. Não apaguei a trava: confira .pgdata/postma
+fake/.pgdata/postmaster.pid
+hash antes 99e0817b1b42dd9e depois 99e0817b1b42dd9e
+[nome curto 8.3, via Scripting.FileSystemObject] ...\PGDATA~1 -> LIDA_PGDATA e LIDA_PGPORT andam juntos (exit 1)
+
+== 5. Regressão: db:prova-rls e db:check final na 5499 ==
+[4] Teste negativo: lida_auth não conecta
+ok    · recusado · código 28000 · "role "lida_auth" is not permitted to log in"
+PROVA OK.
+OK · papéis, donos, configurações, funções e rede conferidos.

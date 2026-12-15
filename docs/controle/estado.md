@@ -1,6 +1,6 @@
-# Estado do projeto — 08/12/2026
+# Estado do projeto — 14/12/2026
 
-**Resumo:** a Lida está desenhada e prototipada, mas **sem código de produção**. Fase 3 (PRD) em andamento.
+**Resumo:** a Lida está desenhada e prototipada e a **Entrega 1 (núcleo) já tem API e testes** na branch `noite-2026-12-08` (sem tela, sem merge na `main`, sem uso em produção). OT-005 a 005d **liberadas pelo Revisor** (110 de 110 na porta 5499) e pela governança; o fundador aprovou os checklists E-OT-002 a 005 e a DEC-057 (DEC-068) e autorizou o merge da branch (OT-002 + 004 + 005 + 005b + 005c + 005d). Fase 3 (PRD) em andamento.
 
 | Fase | Situação | Evidência |
 |---|---|---|
@@ -26,9 +26,28 @@
 | Ouvidoria | Decidido (DEC-029) e prototipado |
 | NR-01 psicossocial | Decidido (DEC-030) e prototipado |
 
+## Noite de 08/12
+- Branch `noite-2026-12-08`: OT-002 mergeada, Entrega 1 parcial e devolvida pelo Revisor (R1 a R8). Relatório: `docs/controle/relatorio-noite-2026-12-08.md`.
+
+## 10/12
+- Decisões sobre a Entrega 1: DEC-058 a DEC-063. **OT-005** (correções + npm audit) enviada ao DEV na branch `noite-2026-12-08`; depois, Revisor. O merge na `main` depende da aprovação do fundador.
+- **Segundo cliente bloqueado** (DEC-061, RISK-039).
+- ~~Depois da revisão da OT-005: ordem ao DEV para a DEC-064 e nova passagem pelo Revisor~~ (feito em 14/12, OT-005b).
+- ~~Continuam do Carlos: confirmar a DEC-057 e aprovar os checklists E-OT-002 a 005~~ (feito em 14/12, DEC-068).
+- **Enviar à Aminadabe:** Q-054 (gestor de mais de uma empresa).
+
+## 14/12
+- OT-005b (DEC-064 e M2) implementada e revisada: LIBERADO (`docs/controle/qa/2026-12-14-OT-005b-revisor.md`). Revisor liberou tecnicamente o merge da branch inteira.
+- **Antes do merge:** ~~aprovações do Carlos e DEC-057~~ (feitas em 14/12, DEC-068); merge autorizado pelo fundador. O aviso no `down.sql` da 005b (N1) e o N4 já foram feitos (OT-005c e 005d).
+- **Antes de migrar o `lida_dev` do Carlos:** toda conta admin, RH ou gestor com pessoa ligada; depois `npm run db:donos-auth` e `npm run db:check`; conferir objetos antigos do `lida` (S5).
+- **Antes da homologação:** prazo de purga da fila (Pendência 10, LGPD) e `VACUUM sis_fila_email` (N3); resposta da Aminadabe (Q-054) e do jurídico (Q-055).
+- **Antes do 2º tenant ou do deploy:** M1, M3, B1 a B8, R6, R7, RISK-039, RISK-041 e RISK-042 (npm audit).
+
 ## Pendências de 08/12
 - **Carlos:** aprovar a classificação de N1 a N19; decidir as ressalvas A1, A2, A3, A7 e A8 e os três pontos do parecer; depois, aprovar o PRD Parte 2.
-- **Trilha E:** revisar o ADR-002 (PRE-10).
+- **Trilha E (OT-003):** revisão do ADR-002 proposta (versão 2). Faltam as decisões do Carlos (P-R1 a P-R9), revisão final do DBA e da segurança e o checklist estrutural.
+- **Risco a provar:** funções com dono `lida_auth` podem colidir com o `db:check` da OT-002 (seção 6 da revisão).
+- **Selo do PDF:** decidir certificado e titular (`docs/produto/selo-pdf-opcoes.md`).
 - **Enviar:** perguntas de `docs/produto/perguntas-pendentes/`.
 - **PDF de exemplo** da assinatura (roteiro, §6 item 6): não produzido.
 

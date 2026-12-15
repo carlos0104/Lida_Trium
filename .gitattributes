@@ -1,1 +1,4 @@
 *.cmd text eol=crlf
+
+# SQL das migrações: sempre LF (o hash do corpo das funções é conferido).
+*.sql text eol=lf
