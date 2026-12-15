@@ -115,6 +115,18 @@ try {
       console.log(`Schema public de ${b} · dono: ${dono}`);
       conferir(dono === DONO, `Dono do schema public em ${b} deve ser ${DONO}, mas é ${dono}.`);
 
+      // N4 (OT-005): a fila não tem organizacao_id e guarda destino; a RLS vale até para o dono. Migração que
+      // tira o FORCE e para no meio deixaria a fila aberta. Banco ainda não migrado não tem a tabela.
+      const fila = (await c.query(
+        `select to_regclass('public.sis_usuarios') is not null as migrado, c.relrowsecurity as ligada, c.relforcerowsecurity as forcada
+           from (select 1) x left join pg_class c on c.oid = to_regclass('public.sis_fila_email')`,
+      )).rows[0];
+      if (fila.migrado) {
+        console.log(`RLS de sis_fila_email em ${b} · ligada: ${fila.ligada} · forçada: ${fila.forcada}`);
+        conferir(fila.ligada === true && fila.forcada === true,
+          `${b}: sis_fila_email precisa de RLS ligada e forçada (ligada: ${fila.ligada}, forçada: ${fila.forcada}). Como lida_dono: ALTER TABLE public.sis_fila_email ENABLE ROW LEVEL SECURITY, FORCE ROW LEVEL SECURITY.`);
+      }
+
       // Sessão nova não pode nascer com escopo, venha de onde vier (papel, banco, postgresql.conf, URL).
       const e = await c.query("select current_setting('app.organizacao_id', true) as org, current_setting('app.usuario_id', true) as usuario");
       conferir(!e.rows[0].org && !e.rows[0].usuario, `Sessão nova em ${b} já nasce com app.organizacao_id ou app.usuario_id preenchido.`);

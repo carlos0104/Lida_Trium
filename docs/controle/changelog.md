@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- OT-005d (Dev), N4 do Revisor, a pedido do Carlos: o `db:check` passa a exigir RLS ligada e forçada em `sis_fila_email`, com teste que desliga e confere a recusa. Sem mudança em `src/` nem em migração. `npm test` com 110 de 110 na porta 5499. Sem merge.
 - OT-005c (Dev), fechamento das ressalvas da governança: aviso no `down.sql` da 005b (N1: a volta reabre o M2) e checklists E-OT-002, E-OT-004 e E-OT-005 atualizados. Sem mudança de lógica nem de teste. Nenhuma aprovação do Carlos marcada. Sem merge.
 - Governança: parecer pré-merge da branch `noite-2026-12-08` (COM RESSALVAS). `estado.md` atualizado (estava em 10/12) e propostos RISK-043 e RISK-044 (Pendência 10 / N3 e M3 / B2). Nada publicado nem mergeado.
 - OT-005b (Revisor, 2ª passada, só o diff `f574b18..7acdd3e`, com `seguranca-lgpd`): **LIBERADO**. A DEC-064 vale só para a própria conta e o M2 está corrigido no telefone; nenhuma asserção foi enfraquecida. `npm test` deu 108 de 108 na porta 5499. Merge da branch tecnicamente liberado pelo Revisor; falta a aprovação do checklist pelo Carlos. Achado N1: a volta reabre o M2, pede aviso no `down.sql`. Relatório: `docs/controle/qa/2026-12-14-OT-005b-revisor.md`.

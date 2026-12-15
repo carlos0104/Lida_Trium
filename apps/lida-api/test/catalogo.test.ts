@@ -1,6 +1,18 @@
-// ADR-002 §4, testes 1 e 4.
-import { afterAll, describe, expect, it } from 'vitest';
-import { app, poolApp, poolDono } from './ajuda.ts';
+// ADR-002 §4, testes 1 e 4; e o db:check com a RLS da fila desligada (OT-005d, N4).
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { app, poolApp, poolDono, urlApp, urlDono } from './ajuda.ts';
+
+const raiz = path.resolve(import.meta.dirname, '../../..');
+// ajuda.ts já recusa qualquer cluster que não seja o temporário (5499).
+const script = (nome: string) => {
+  const r = spawnSync(process.execPath, [`scripts/${nome}`], {
+    cwd: raiz, encoding: 'utf8', env: { ...process.env, DATABASE_URL: urlApp, LIDA_PGPORT: '5499' },
+  });
+  return { codigo: r.status, saida: `${r.stdout}${r.stderr}` };
+};
 
 const q = async (sql: string) => (await poolDono.query(sql)).rows;
 afterAll(async () => { await poolApp.end(); await poolDono.end(); });
@@ -55,5 +67,39 @@ describe('catálogo', () => {
     }
     await expect(app({}, 'truncate rh_pessoas cascade')).rejects.toThrow(/permission denied/);
     await expect(app({}, 'alter table rh_pessoas disable row level security')).rejects.toThrow(/must be owner/);
+  });
+});
+
+describe('db:check: RLS da fila de e-mail', () => {
+  // migracao.test e revisor-ot005.test recriam funções em lida_dev; o passo do administrador devolve o dono.
+  beforeAll(() => { expect(script('db-donos-auth.mjs').codigo).toBe(0); });
+
+  it('passa no estado normal', () => {
+    const r = script('db-check.mjs');
+    expect(r.saida).not.toContain('FALHA');
+    expect(r.codigo).toBe(0);
+    for (const b of ['lida_dev', 'lida_test']) expect(r.saida).toContain(`RLS de sis_fila_email em ${b} · ligada: true · forçada: true`);
+  });
+
+  it('recusa RLS não forçada ou desligada, em lida_dev e em lida_test', async () => {
+    for (const banco of ['lida_dev', 'lida_test']) {
+      const c = new pg.Client({ connectionString: urlDono.replace(/\/lida_test$/, `/${banco}`) });
+      await c.connect();
+      try {
+        for (const [quebrar, voltar] of [['no force', 'force'], ['disable', 'enable']]) {
+          await c.query(`alter table sis_fila_email ${quebrar} row level security`);
+          const r = script('db-check.mjs');
+          await c.query(`alter table sis_fila_email ${voltar} row level security`);
+          expect(r.codigo, `${banco} ${quebrar}`).toBe(1);
+          expect(r.saida).toContain(`FALHA · ${banco}: sis_fila_email precisa de RLS ligada e forçada`);
+          // Só a falha esperada: a recusa não vem de outro desvio.
+          expect(r.saida.match(/FALHA/g)).toHaveLength(1);
+        }
+      } finally {
+        await c.query('alter table sis_fila_email enable row level security, force row level security');
+        await c.end();
+      }
+    }
+    expect(script('db-check.mjs').codigo).toBe(0);
   });
 });
