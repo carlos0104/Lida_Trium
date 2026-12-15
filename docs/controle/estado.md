@@ -1,6 +1,6 @@
 # Estado do projeto — 14/12/2026
 
-**Resumo:** a Lida está desenhada e prototipada e a **Entrega 1 (núcleo) já tem API e testes** na branch `noite-2026-12-08` (sem tela, sem merge na `main`, sem uso em produção). OT-005 a 005d **liberadas pelo Revisor** (110 de 110 na porta 5499) e pela governança; o fundador aprovou os checklists E-OT-002 a 005 e a DEC-057 (DEC-068) e autorizou o merge da branch (OT-002 + 004 + 005 + 005b + 005c + 005d). Fase 3 (PRD) em andamento.
+**Resumo:** a Lida está desenhada e prototipada e a **Entrega 1 (núcleo) já tem API e testes** na branch `noite-2026-12-08` (sem tela, sem merge na `main`, sem uso em produção). **Merge na `main` feito em 14/12/2026 (`73e7afc`, suíte 110 de 110).** OT-005 a 005d **liberadas pelo Revisor** (110 de 110 na porta 5499) e pela governança; o fundador aprovou os checklists E-OT-002 a 005 e a DEC-057 (DEC-068) e autorizou o merge da branch (OT-002 + 004 + 005 + 005b + 005c + 005d). Fase 3 (PRD) em andamento.
 
 | Fase | Situação | Evidência |
 |---|---|---|
