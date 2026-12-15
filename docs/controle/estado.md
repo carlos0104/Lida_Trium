@@ -1,6 +1,6 @@
 # Estado do projeto — 10/12/2026
 
-**Resumo:** a Lida está desenhada e prototipada, mas **sem código de produção**. Fase 3 (PRD) em andamento.
+**Resumo:** a Lida está desenhada e prototipada e a **Entrega 1 (núcleo) já tem API e testes** na branch `noite-2026-12-08` (sem tela, sem merge na `main`, sem uso em produção). A OT-005 está em revisão; correção da DEC-064 pendente. Fase 3 (PRD) em andamento.
 
 | Fase | Situação | Evidência |
 |---|---|---|
