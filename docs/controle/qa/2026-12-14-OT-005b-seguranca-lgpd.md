@@ -5,6 +5,7 @@
 ## Como o Revisor registrou a chamada
 
 - **`seguranca-lgpd`:** chamado uma vez, escopo só deste diff, só leitura. Resultado: **APROVADO COM RESSALVAS**. Os achados dele aparecem abaixo como **(Seg)**.
+Este relatório deixou de fora três pontos de severidade **Baixa** que o `seguranca-lgpd` apontou nesta passada. Nenhum muda o veredito:
 
 ## Achados e pontos marcados (Seg)
 
@@ -22,3 +23,16 @@
 | N3 | Baixa (Seg) | Os números apagados ainda ficam em linhas mortas, no WAL e em backups até o `VACUUM`. | Antes da homologação: `VACUUM sis_fila_email` |
 | N4 | Baixa (Seg) | O `NO FORCE` / `FORCE` da RLS na migração depende de ela rodar inteira de uma vez. | O `db:check` poderia conferir que `sis_fila_email` está com a RLS forçada |
 | — | Média, LGPD (Seg), já aberta | Pendência 10: o e-mail antigo continua na fila sem organização nem pessoa, e não há purga do `destino`. | Decisão do fundador antes da homologação (via Maestro) |
+
+- **(Seg) Baixa, informativo:** a exceção da DEC-064 também permite ligar uma conta a uma pessoa cujo e-mail de contato já é o login dessa conta. Quem pode fazer a ligação continua o mesmo (`rh_guarda_pessoa`).
+
+- **(Seg) Baixa:** entre a migração e o `db:donos-auth`, a função do aviso pertence ao `lida_dono`, e a troca de e-mail falha (fecha em vez de abrir). Está documentado.
+
+- **(Seg) Baixa:** o `down.sql` da 005b restaura a trava antiga sem conferir as linhas já gravadas. Pessoas que usam o próprio login só serão barradas na próxima alteração.
+
+## Errata do Revisor (copiada do relatório)
+
+Este relatório deixou de fora três pontos de severidade **Baixa** que o `seguranca-lgpd` apontou nesta passada. Nenhum muda o veredito:
+- **(Seg) Baixa, informativo:** a exceção da DEC-064 também permite ligar uma conta a uma pessoa cujo e-mail de contato já é o login dessa conta. Quem pode fazer a ligação continua o mesmo (`rh_guarda_pessoa`).
+- **(Seg) Baixa:** entre a migração e o `db:donos-auth`, a função do aviso pertence ao `lida_dono`, e a troca de e-mail falha (fecha em vez de abrir). Está documentado.
+- **(Seg) Baixa:** o `down.sql` da 005b restaura a trava antiga sem conferir as linhas já gravadas. Pessoas que usam o próprio login só serão barradas na próxima alteração.

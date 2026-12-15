@@ -38,7 +38,7 @@
 
 ## 14/12
 - OT-005b (DEC-064 e M2) implementada e revisada: LIBERADO (`docs/controle/qa/2026-12-14-OT-005b-revisor.md`). Revisor liberou tecnicamente o merge da branch inteira.
-- **Antes do merge:** Carlos aprova E-OT-002, 003, 004 e 005 (todos com a aprovação em branco) e confirma a DEC-057; fundador aprova o merge. Dev acrescenta aviso no topo do `down.sql` da 005b (N1).
+- **Antes do merge:** Carlos aprova E-OT-002, 003, 004 e 005 (todos com a aprovação em branco) e confirma a DEC-057; fundador aprova o merge. O aviso no `down.sql` da 005b (N1) e o N4 já foram feitos (OT-005c e 005d).
 - **Antes de migrar o `lida_dev` do Carlos:** toda conta admin, RH ou gestor com pessoa ligada; depois `npm run db:donos-auth` e `npm run db:check`; conferir objetos antigos do `lida` (S5).
 - **Antes da homologação:** prazo de purga da fila (Pendência 10, LGPD) e `VACUUM sis_fila_email` (N3); resposta da Aminadabe (Q-054) e do jurídico (Q-055).
 - **Antes do 2º tenant ou do deploy:** M1, M3, B1 a B8, R6, R7, RISK-039, RISK-041 e RISK-042 (npm audit).
