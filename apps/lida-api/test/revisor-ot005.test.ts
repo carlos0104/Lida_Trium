@@ -132,6 +132,49 @@ describe('DEC-060: contornos (RESIDUAL, ver Pendências 2 e 8 da OT)', () => {
   });
 });
 
+describe('DEC-064 (OT-005b): contornos', () => {
+  const recusado = { erro: 'CONTATO_NAO_PERMITIDO' };
+
+  it('pessoa sem conta não ganha a exceção: login ou telefone de conta do portal segue 409, no cadastro e na alteração', async () => {
+    const g = await api.entrarPortal(org, 'gestor');
+    const foneG = `119${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
+    await a.dono({ org }, 'update rh_pessoas set telefone = $1 where id = $2', [foneG, g.pessoa.id]);
+    const outra = (await enviar(rh, X).expect(201)).body.pessoaId as string;
+    for (const contato of [{ emailContato: g.email }, { emailContato: g.email.toUpperCase() }, { emailContato: rh.email }, { telefone: foneG }]) {
+      expect((await enviar(rh, X, contato).expect(409)).body).toEqual(recusado);
+      expect((await rh.c.patch(`/api/pessoas/${outra}`, contato).expect(409)).body).toEqual(recusado);
+    }
+  });
+
+  it('a própria pessoa do portal não recebe o login nem o telefone de OUTRA conta', async () => {
+    const g1 = await api.entrarPortal(org, 'gestor');
+    const g2 = await api.entrarPortal(org, 'gestor');
+    await a.criarVinculo(org, g1.pessoa.id, X);
+    await rh.c.patch(`/api/pessoas/${g1.pessoa.id}`, { emailContato: g1.email }).expect(200); // DEC-064
+    expect((await rh.c.patch(`/api/pessoas/${g1.pessoa.id}`, { emailContato: g2.email }).expect(409)).body).toEqual(recusado);
+    // Caminho inverso: contato (que não é login) da pessoa de g1 vira o login de g2; ao mexer na filiação, a trava recusa.
+    const contato = api.email();
+    await rh.c.patch(`/api/pessoas/${g1.pessoa.id}`, { emailContato: contato }).expect(200);
+    await a.dono({ usuario: g2.usuario }, 'update sis_usuarios set email = $1 where id = $2', [contato, g2.usuario]);
+    await expect(a.dono({ org }, "update sis_membros set papel = 'rh' where usuario_id = $1", [g2.usuario])).rejects.toThrow(/CONTATO_NAO_PERMITIDO/);
+  });
+
+  it('RESIDUAL (B2 ampliado): RH no escopo, direto no banco pelo lida_app, religa a conta de um gestor a outra pessoa', async () => {
+    const g = await api.entrarPortal(org, 'gestor');
+    await a.criarVinculo(org, g.pessoa.id, X);
+    const q = await a.criarPessoa(org);
+    await a.criarVinculo(org, q.id, X);
+    const r = await a.como(a.poolApp, { org, usuario: rh.usuario }, async (c) => {
+      await c.query('update rh_pessoas set usuario_id = null where id = $1', [g.pessoa.id]);
+      await c.query('update rh_pessoas set usuario_id = $1, email_contato = $2 where id = $3', [g.usuario, g.email, q.id]);
+      await c.query('set constraints all immediate');
+      return 'passou';
+    }).catch((e: Error) => e.message);
+    // Não há rota da API que mexa em usuario_id; registrado para o desenho da R7/R6.
+    expect(r).toBe('passou');
+  });
+});
+
 describe('DEC-062: contornos do desligamento', () => {
   it('renovar a sessão depois do desligamento não devolve acesso', async () => {
     const s = await api.entrarPortal(org, 'gestor');
@@ -205,6 +248,8 @@ describe('migrações da OT-005 e OT-005b: volta e ida com avisos na fila', () =
 
       // M2: no estado da OT-005 o número é gravado; a ida da OT-005b o apaga.
       await sql(pastaB, 'down.sql');
+      // Revisor (OT-005b): a volta da OT-005b tem de devolver exatamente o catálogo da OT-005.
+      const soOt005 = await foto();
       await gravarAvisoTelefone('11911112222');
       expect(await tipos()).toContain('aviso_troca_telefone');
       await sql(pastaB, 'migration.sql');
@@ -223,7 +268,9 @@ describe('migrações da OT-005 e OT-005b: volta e ida com avisos na fila', () =
       expect(await lerFila()).toEqual([{ tipo: 'codigo', n: 1 }]);
 
       await sql(pasta, 'migration.sql');
+      expect(await foto()).toEqual(soOt005);
       await sql(pastaB, 'migration.sql');
+      expect(await lerFila()).toEqual([{ tipo: 'codigo', n: 1 }]);
       expect(await foto()).toEqual(depois);
     } finally {
       await c.query('rollback').catch(() => {});
