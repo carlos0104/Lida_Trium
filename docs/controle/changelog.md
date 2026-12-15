@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-14
+- OT-005 (Revisor, Opus, com `seguranca-lgpd`): **LIBERADO com ressalvas**. Os 8 critérios foram atendidos com teste e nenhum teste foi enfraquecido. Testes novos em `apps/lida-api/test/revisor-ot005.test.ts` (contornos, concorrência da trava de contato, volta só da OT-005 com dados na fila); `npm test` deu 101 de 101 na porta 5499, com P2028 intermitente por CPU saturada (B8). Achado médio M2 (LGPD, telefone retido na fila), a corrigir junto com a DEC-064; M3 (alias de e-mail) vai para a R7. Merge da branch na `main` só depois da DEC-064 revisada e do checklist aprovado pelo Carlos. Relatório: `docs/controle/qa/2026-12-10-OT-005-revisor.md`.
+
 ## 2026-12-10
 - Fundador: DEC-064 a DEC-067 (contato da própria pessoa, exportação dos próprios dados, recontratado sem e-mail e npm audit). Registrados RISK-042 e a Q-055 (jurídico). A DEC-064 ainda **não está implementada**.
 - OT-005 (Dev) na branch `noite-2026-12-08`: migração `20261210000001_ot005` (conta do portal ligada à pessoa; contato de colaborador diferente do de usuário do portal, com aviso ao contato antigo; ninguém altera o próprio cadastro; CPF não muda pela aplicação), gestor só do escopo do RH, desligamento bloqueando no próprio dia e pré-admissão fora do alcance do colaborador. `npm test` com 91 de 91 em cluster temporário. `npm audit` avaliado, nada alterado nas versões. Falta REVISOR com `seguranca-lgpd` e aprovação do Carlos. Sem merge.

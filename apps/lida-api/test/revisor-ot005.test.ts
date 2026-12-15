@@ -1,0 +1,206 @@
+// Testes do Revisor (OT-005): tentativas de contorno de DEC-058, 059, 060 e 062, concorrência da trava de
+// contato e ida e volta só da migração da OT-005 com avisos na fila. Dados fictícios.
+// "RESIDUAL" = comportamento atual registrado de propósito (não é regra nova); se mudar, o teste avisa.
+import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import path from 'node:path';
+import pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { desconectar } from '../src/base/db.ts';
+import * as a from './ajuda.ts';
+import * as api from './api.ts';
+
+type Sessao = Awaited<ReturnType<typeof api.entrarPortal>>;
+let org: string, orgB: string, X: string, Y: string, XB: string;
+let rh: Sessao, rhY: Sessao, rhB: Sessao;
+const dia = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+
+function enviar(quem: Sessao, empresaId: string, pessoa: Record<string, unknown> = {}, vinculo: Record<string, unknown> = {}) {
+  return quem.c.post('/api/pessoas', {
+    pessoa: { nome: 'Pessoa Fictícia', cpf: a.cpfFicticio(), ...pessoa },
+    vinculo: { empresaId, tipo: 'CLT', inicio: '2024-01-01', situacao: 'ativo', ...vinculo },
+  });
+}
+async function desligar(vinculoId: string) {
+  await rh.c.patch(`/api/vinculos/${vinculoId}`, { vigencia: dia(), situacao: 'em_desligamento' }).expect(200);
+  await rh.c.patch(`/api/vinculos/${vinculoId}`, { vigencia: dia(), situacao: 'desligado', fim: dia() }).expect(200);
+}
+
+beforeAll(async () => {
+  org = await a.criarOrganizacao();
+  orgB = await a.criarOrganizacao();
+  rh = await api.entrarPortal(org, 'rh');
+  rhY = await api.entrarPortal(org, 'rh');
+  rhB = await api.entrarPortal(orgB, 'rh');
+  X = await a.criarEmpresa(org, rh);
+  Y = await a.criarEmpresa(org, rhY);
+  XB = await a.criarEmpresa(orgB, rhB);
+});
+afterAll(async () => { await desconectar(); await a.poolApp.end(); await a.poolDono.end(); });
+
+describe('DEC-058: contorno pelo lida_app', () => {
+  it('RH não troca a ligação de conta do portal, não muda papel de filiação e não chama a função do aviso', async () => {
+    const meu = { org, usuario: rh.usuario };
+    const g = await a.criarUsuario(org, 'gestor');
+    const outra = await a.criarPessoa(org);
+    await a.criarVinculo(org, outra.id, X);
+    const col = await a.criarUsuario(org, 'colaborador');
+    // Passar a conta do gestor para outra pessoa (deixaria a pessoa original sem ligação).
+    await expect(a.app(meu, 'update rh_pessoas set usuario_id = $1 where id = $2', [g.usuario, outra.id]))
+      .rejects.toThrow(/rh_pessoas_organizacao_id_usuario_id_key/);
+    // Ligar a própria conta a outra pessoa.
+    await expect(a.app(meu, 'update rh_pessoas set usuario_id = $1 where id = $2', [rh.usuario, outra.id]))
+      .rejects.toThrow(/ninguém altera o acesso da própria pessoa/);
+    // Promover filiação de colaborador a RH pelo app.
+    await expect(a.app(meu, "update sis_membros set papel = 'rh' where id = $1", [col.membro]))
+      .rejects.toThrow(/só administrador altera esta filiação/);
+    // Função de gatilho SECURITY DEFINER chamada direto.
+    await expect(a.app(meu, 'select rh_avisar_troca_contato()')).rejects.toThrow(/permission denied for function rh_avisar_troca_contato/);
+  });
+});
+
+describe('9ª função SECURITY DEFINER (achado M1)', () => {
+  it('ACHADO M1: trocar sis_email_normal (dona lida_dono, fora do md5) faz código rodar como lida_auth no gatilho', async () => {
+    const p = await a.criarPessoa(org);
+    await a.dono({ org }, 'update rh_pessoas set email_contato = $1 where id = $2', [api.email(), p.id]);
+    const destino = await a.como(a.poolDono, { org }, async (c) => {
+      await c.query("create or replace function public.sis_email_normal(p text) returns text language sql immutable as $$ select current_user::text || ':' || p $$");
+      await c.query('update rh_pessoas set email_contato = $1 where id = $2', [api.email(), p.id]);
+      await c.query('alter table sis_fila_email no force row level security');
+      const r = await c.query("select destino from sis_fila_email where tipo = 'aviso_troca_email' and destino like 'lida%:%'");
+      throw Object.assign(new Error('desfaz'), { destino: r.rows[0]?.destino });
+    }).catch((e) => e.destino);
+    expect(destino).toMatch(/^lida_auth:/);
+  });
+});
+
+describe('DEC-059: gestor', () => {
+  it('pessoa só em pré-admissão na empresa do RH não é aceita como gestor (igual a id inexistente)', async () => {
+    const pre = await a.criarPessoa(org);
+    await a.criarVinculo(org, pre.id, X, { situacao: 'pre_admissao' });
+    const inexistente = await enviar(rh, X, {}, { gestorPessoaId: randomUUID() });
+    const r = await enviar(rh, X, {}, { gestorPessoaId: pre.id });
+    expect([r.status, r.text]).toEqual([404, inexistente.text]);
+  });
+});
+
+describe('DEC-060: contornos (RESIDUAL, ver Pendências 2 e 8 da OT)', () => {
+  it('RESIDUAL: alias com +tag do login do RH passa (mesma caixa de correio na maioria dos provedores)', async () => {
+    const alias = rh.email.replace('@', '+lida@');
+    await enviar(rh, X, { emailContato: alias }).expect(201);
+  });
+
+  it('RESIDUAL: telefone do gestor sem DDD passa', async () => {
+    const g = await api.entrarPortal(org, 'gestor');
+    await a.dono({ org }, 'update rh_pessoas set telefone = $1 where id = $2', ['(11) 98765-4321', g.pessoa.id]);
+    await enviar(rh, X, { telefone: '(11) 98765-4321' }).expect(409);
+    await enviar(rh, X, { telefone: '98765-4321' }).expect(201);
+  });
+
+  it('RESIDUAL: a comparação é só dentro da organização (login de usuário do portal de outra org passa)', async () => {
+    await enviar(rhB, XB, { emailContato: rh.email }).expect(201);
+  });
+
+  it('concorrência: duas transações com o mesmo contato não passam juntas', async () => {
+    const repetido = api.email();
+    const usuario = randomUUID();
+    const t1 = await a.poolApp.connect();
+    const t2 = new pg.Client({ connectionString: a.urlDono });
+    await t2.connect();
+    try {
+      // T1 (RH pelo app): colaborador com o e-mail; trava tomada e ainda sem COMMIT.
+      await t1.query('begin');
+      await t1.query("select set_config('app.organizacao_id', $1, true), set_config('app.usuario_id', $2, true)", [org, rh.usuario]);
+      await t1.query("insert into rh_pessoas (nome, cpf, email_contato) values ('Pessoa Fictícia', $1, $2)", [a.cpfFicticio(), repetido]);
+      await t1.query('set constraints all immediate');
+      // T2 (dono): conta do portal com esse e-mail de login, na mesma organização.
+      await t2.query('begin');
+      await t2.query("select set_config('app.organizacao_id', $1, true), set_config('app.usuario_id', $2, true)", [org, usuario]);
+      await t2.query("insert into sis_usuarios (id, nome, email) values ($1, 'x', $2)", [usuario, repetido]);
+      await t2.query("insert into sis_membros (usuario_id, papel) values ($1, 'gestor')", [usuario]);
+      await t2.query("insert into rh_pessoas (nome, cpf, usuario_id) values ('Pessoa Fictícia', $1, $2)", [a.cpfFicticio(), usuario]);
+      const segundo = t2.query('set constraints all immediate').then(() => 'passou', (e: Error) => e.message);
+      await new Promise((r) => setTimeout(r, 500));
+      await t1.query('commit');
+      expect(await segundo).toMatch(/CONTATO_NAO_PERMITIDO/);
+    } finally {
+      await t2.query('rollback').catch(() => {});
+      await t2.end();
+      await t1.query('rollback').catch(() => {});
+      t1.release();
+    }
+  });
+});
+
+describe('DEC-062: contornos do desligamento', () => {
+  it('renovar a sessão depois do desligamento não devolve acesso', async () => {
+    const s = await api.entrarPortal(org, 'gestor');
+    const v = await a.criarVinculo(org, s.pessoa.id, X);
+    await desligar(v);
+    // Sem passar antes pelo /eu (que revoga a sessão).
+    const r = await s.c.post('/api/auth/renovar');
+    await s.c.get('/api/auth/eu').expect(401);
+    expect((await a.dono({ usuario: s.usuario }, 'select count(*)::int as n from sis_sessoes where usuario_id = $1 and revogada_em is null', [s.usuario])).rows[0].n).toBe(0);
+    // ACHADO B6: a renovação em si ainda responde 200 (o token novo cai no uso seguinte, sem dado).
+    expect(r.status).toBe(200);
+  });
+
+  it('desligado que ganha novo vínculo em pré-admissão continua sem acesso ao portal', async () => {
+    const s = await api.entrarPortal(org, 'rh');
+    const v = await a.criarVinculo(org, s.pessoa.id, X);
+    await desligar(v);
+    await a.criarVinculo(org, s.pessoa.id, Y, { situacao: 'pre_admissao' });
+    await api.zerarLimites();
+    await api.cliente().post('/api/auth/login', { email: s.email, senha: api.SENHA }).expect(401);
+  });
+});
+
+describe('migração da OT-005 sozinha: volta e ida com avisos na fila', () => {
+  const pasta = path.resolve(import.meta.dirname, '../prisma/migrations/20261210000001_ot005');
+  const CATALOGO = `
+    select 'coluna ' || table_name || '.' || column_name || ' ' || is_nullable as x from information_schema.columns where table_schema = 'public'
+    union all select 'funcao ' || oid::regprocedure::text || ' ' || prosecdef || ' ' || md5(replace(prosrc, chr(13), '')) from pg_proc where pronamespace = 'public'::regnamespace
+    union all select 'gatilho ' || pg_get_triggerdef(oid) from pg_trigger where not tgisinternal
+    union all select 'restricao ' || conname || ' ' || pg_get_constraintdef(oid) from pg_constraint where connamespace = 'public'::regnamespace
+    order by 1`;
+
+  it('volta só da OT-005 deixa o catálogo anterior, apaga só os avisos, e a ida restaura', async () => {
+    const c = new pg.Client({ connectionString: a.urlDono.replace(/\/lida_test$/, '/lida_dev') });
+    await c.connect();
+    try {
+      const foto = async () => (await c.query(CATALOGO)).rows.map((r) => r.x ?? Object.values(r)[0]);
+      const depois = await foto();
+      // Dados: organização, conta do portal com pessoa, troca de contato (gera os dois avisos) e um código comum.
+      const o = randomUUID(), u = randomUUID();
+      await c.query('begin');
+      await c.query("select set_config('app.organizacao_id', $1, true), set_config('app.usuario_id', $2, true)", [o, u]);
+      await c.query("insert into sis_organizacoes (id, nome) values ($1, 'Org fictícia')", [o]);
+      await c.query("insert into sis_usuarios (id, nome, email) values ($1, 'x', $2)", [u, api.email()]);
+      await c.query("insert into sis_membros (usuario_id, papel) values ($1, 'gestor')", [u]);
+      await c.query("insert into rh_pessoas (nome, cpf, usuario_id, email_contato, telefone) values ('Pessoa Fictícia', $1, $2, $3, '11912345678')", [a.cpfFicticio(), u, api.email()]);
+      await c.query("update rh_pessoas set email_contato = $1, telefone = '11987654321' where usuario_id = $2", [api.email(), u]);
+      await c.query('alter table sis_fila_email no force row level security');
+      await c.query("insert into sis_fila_email (usuario_id, destino, tipo) values ($1, 'x@exemplo.test', 'codigo')", [u]);
+      await c.query('commit');
+      const contar = async () => (await c.query("select tipo, count(*)::int as n from sis_fila_email where usuario_id = $1 or usuario_id is null group by tipo order by tipo", [u])).rows;
+      await c.query('alter table sis_fila_email no force row level security');
+      const filaAntes = await contar();
+      await c.query('alter table sis_fila_email force row level security');
+      expect(filaAntes.map((r) => r.tipo)).toEqual(expect.arrayContaining(['aviso_troca_email', 'aviso_troca_telefone', 'codigo']));
+
+      await c.query(readFileSync(path.join(pasta, 'down.sql'), 'utf8'));
+      const antes = await foto();
+      expect(antes).not.toEqual(depois);
+      expect(antes.some((l: string) => l.includes('rh_avisar_troca_contato'))).toBe(false);
+      await c.query('alter table sis_fila_email no force row level security');
+      expect(await contar()).toEqual([{ tipo: 'codigo', n: 1 }]);
+      await c.query('alter table sis_fila_email force row level security');
+
+      await c.query(readFileSync(path.join(pasta, 'migration.sql'), 'utf8'));
+      expect(await foto()).toEqual(depois);
+    } finally {
+      await c.query('rollback').catch(() => {});
+      await c.end();
+    }
+  });
+});
